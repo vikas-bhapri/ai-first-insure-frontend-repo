@@ -1,0 +1,8 @@
+<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+  <!-- Large sparkle -->
+  <path d="M12 0L14.5 8.5L23 11L14.5 13.5L12 22L9.5 13.5L1 11L9.5 8.5L12 0Z" fill="currentColor" opacity="0.9"/>
+  <!-- Small sparkle top right -->
+  <path d="M19 1L20 4L23 5L20 6L19 9L18 6L15 5L18 4L19 1Z" fill="currentColor" opacity="0.7"/>
+  <!-- Small sparkle bottom left -->
+  <path d="M5 15L6 18L9 19L6 20L5 23L4 20L1 19L4 18L5 15Z" fill="currentColor" opacity="0.7"/>
+</svg>

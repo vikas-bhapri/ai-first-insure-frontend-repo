@@ -1,0 +1,780 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Container, Row, Col, Card, Form, Button, Alert, ProgressBar } from 'react-bootstrap';
+import { customerAPI } from '../../services/api';
+import sparkleIcon from '../../assets/images/sparkle.svg';
+
+const GetQuote = () => {
+  const navigate = useNavigate();
+  const [formData, setFormData] = useState({
+    // Personal Information
+    fullName: '',
+    email: '',
+    phone: '',
+    dateOfBirth: '',
+    taxId: '',
+    
+    // Address
+    addressLine1: '',
+    addressLine2: '',
+    city: '',
+    state: '',
+    zipCode: '',
+    
+    // Policy Information
+    lineOfBusiness: 'Auto',
+    coverageType: '',
+    effectiveFrom: '',
+    coverageLimitAmount: '',
+    deductibleAmount: '',
+    
+    // Additional Information
+    additionalNotes: ''
+  });
+
+  const [documents, setDocuments] = useState([]);
+  const [aadharCard, setAadharCard] = useState(null);
+  const [dragActive, setDragActive] = useState(false);
+  const [aadharDragActive, setAadharDragActive] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isExtractingAadhar, setIsExtractingAadhar] = useState(false);
+  const [extractionStatus, setExtractionStatus] = useState(null);
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handleDrag = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.type === "dragenter" || e.type === "dragover") {
+      setDragActive(true);
+    } else if (e.type === "dragleave") {
+      setDragActive(false);
+    }
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActive(false);
+    
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleFiles(e.dataTransfer.files);
+    }
+  };
+
+  const handleFileChange = (e) => {
+    if (e.target.files && e.target.files[0]) {
+      handleFiles(e.target.files);
+    }
+  };
+
+  const handleFiles = async (files) => {
+    const fileArray = Array.from(files);
+    
+    for (const file of fileArray) {
+      try {
+        // Upload each file to Azure Blob Storage
+        console.log(`Uploading ${file.name} to blob storage...`);
+        
+        const response = await customerAPI.uploadQuoteDocument(file);
+        
+        if (response.data.success) {
+          // Add file with blob URL to documents list
+          const newFile = {
+            file,
+            name: file.name,
+            size: (file.size / 1024 / 1024).toFixed(2), // Convert to MB
+            type: file.type,
+            blobUrl: response.data.blob_url,
+            blobName: response.data.blob_name,
+            uploaded: true
+          };
+          
+          setDocuments(prev => [...prev, newFile]);
+          console.log(`✅ ${file.name} uploaded successfully`);
+        } else {
+          console.error(`Failed to upload ${file.name}`);
+          // Still add to list but mark as not uploaded
+          const newFile = {
+            file,
+            name: file.name,
+            size: (file.size / 1024 / 1024).toFixed(2),
+            type: file.type,
+            uploaded: false,
+            error: 'Upload failed'
+          };
+          setDocuments(prev => [...prev, newFile]);
+        }
+      } catch (error) {
+        console.error(`Error uploading ${file.name}:`, error);
+        // Add to list with error status
+        const newFile = {
+          file,
+          name: file.name,
+          size: (file.size / 1024 / 1024).toFixed(2),
+          type: file.type,
+          uploaded: false,
+          error: error.message
+        };
+        setDocuments(prev => [...prev, newFile]);
+      }
+    }
+  };
+
+  const removeDocument = (index) => {
+    setDocuments(prev => prev.filter((_, i) => i !== index));
+  };
+
+  // Aadhar Card handlers
+  const handleAadharDrag = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.type === "dragenter" || e.type === "dragover") {
+      setAadharDragActive(true);
+    } else if (e.type === "dragleave") {
+      setAadharDragActive(false);
+    }
+  };
+
+  const handleAadharDrop = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setAadharDragActive(false);
+    
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleAadharUpload(e.dataTransfer.files[0]);
+    }
+  };
+
+  const handleAadharFileChange = (e) => {
+    if (e.target.files && e.target.files[0]) {
+      handleAadharUpload(e.target.files[0]);
+    }
+  };
+
+  const handleAadharUpload = async (file) => {
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      setExtractionStatus({
+        type: 'danger',
+        message: 'Please upload an image file (JPG, PNG, etc.)'
+      });
+      return;
+    }
+
+    setAadharCard(file);
+    setIsExtractingAadhar(true);
+    setExtractionStatus({
+      type: 'info',
+      message: 'Extracting information from Aadhar card using AI...'
+    });
+
+    try {
+      // Convert image to base64
+      const reader = new FileReader();
+      reader.onload = async (event) => {
+        const base64Image = event.target.result;
+
+        try {
+          // Call API to extract Aadhar data
+          const response = await customerAPI.extractAadhar(base64Image);
+
+          if (response.data.success) {
+            const extractedData = response.data.data;
+            
+            // Auto-fill form with extracted data
+            setFormData(prev => ({
+              ...prev,
+              fullName: extractedData.fullName || prev.fullName,
+              dateOfBirth: extractedData.dateOfBirth || prev.dateOfBirth,
+              taxId: extractedData.aadharNumber || prev.taxId,
+              addressLine1: extractedData.addressLine1 || prev.addressLine1,
+              addressLine2: extractedData.addressLine2 || prev.addressLine2,
+              city: extractedData.city || prev.city,
+              state: extractedData.state || prev.state,
+              zipCode: extractedData.zipCode || prev.zipCode
+            }));
+
+            setExtractionStatus({
+              type: 'success',
+              message: '✅ Information extracted successfully! Form has been auto-filled. Please review and complete remaining fields.'
+            });
+          } else {
+            throw new Error(response.data.error || 'Extraction failed');
+          }
+        } catch (error) {
+          console.error('Aadhar extraction error:', error);
+          setExtractionStatus({
+            type: 'warning',
+            message: 'Could not extract information from Aadhar card. Please fill the form manually. Error: ' + (error.response?.data?.error || error.message)
+          });
+        } finally {
+          setIsExtractingAadhar(false);
+        }
+      };
+
+      reader.readAsDataURL(file);
+    } catch (error) {
+      setIsExtractingAadhar(false);
+      setExtractionStatus({
+        type: 'danger',
+        message: 'Failed to process image: ' + error.message
+      });
+    }
+  };
+
+  const removeAadharCard = () => {
+    setAadharCard(null);
+    setExtractionStatus(null);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setSubmitStatus(null);
+
+    try {
+      // Prepare submission data with document URLs
+      const submissionData = {
+        ...formData,
+        documents: documents
+          .filter(doc => doc.uploaded && doc.blobUrl)
+          .map(doc => ({
+            fileName: doc.name,
+            fileSize: parseFloat(doc.size) * 1024 * 1024, // Convert MB back to bytes
+            mimeType: doc.type,
+            blobUrl: doc.blobUrl,
+            blobName: doc.blobName,
+            documentType: 'supporting-document'
+          }))
+      };
+
+      console.log('Submitting quote with documents:', submissionData);
+
+      // Call the actual API
+      const response = await customerAPI.submitQuote(submissionData);
+      
+      if (response.data.success) {
+        setSubmitStatus({
+          type: 'success',
+          message: response.data.message || 'Quote request submitted successfully! Redirecting to dashboard...'
+        });
+        
+        // Redirect to customer dashboard after successful submission
+        setTimeout(() => {
+          navigate('/customer');
+        }, 2000);
+      } else {
+        throw new Error(response.data.error || 'Submission failed');
+      }
+      
+    } catch (error) {
+      console.error('Quote submission error:', error);
+      setSubmitStatus({
+        type: 'danger',
+        message: error.response?.data?.error || 'Failed to submit quote request. Please try again.'
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <Container className="py-4">
+      {/* Header */}
+      <div className="mb-4">
+        <div className="d-flex align-items-center mb-2">
+          <img src={sparkleIcon} alt="" style={{ width: '32px', height: '32px', marginRight: '12px' }} />
+          <h2 className="mb-0 fw-bold">Get Insurance Quote</h2>
+        </div>
+        <p className="text-muted mb-0">
+          Fill out the form below to receive a personalized insurance quote powered by AI-driven risk assessment
+        </p>
+      </div>
+
+      {submitStatus && (
+        <Alert variant={submitStatus.type} dismissible onClose={() => setSubmitStatus(null)}>
+          {submitStatus.message}
+        </Alert>
+      )}
+
+      <Form onSubmit={handleSubmit}>
+        <Row>
+          {/* Left Column - Personal & Policy Information */}
+          <Col lg={8}>
+            {/* Aadhar Card Upload - NEW SECTION */}
+            <Card className="shadow-sm mb-4" style={{ borderLeft: '4px solid #2E7D32' }}>
+              <Card.Header className="bg-light">
+                <div className="d-flex align-items-center">
+                  <img src={sparkleIcon} alt="" style={{ width: '24px', height: '24px', marginRight: '8px' }} />
+                  <h5 className="mb-0">🪪 Quick Fill with Aadhar Card (Optional)</h5>
+                </div>
+                <small className="text-muted">Upload your Aadhar card to auto-fill personal and address details</small>
+              </Card.Header>
+              <Card.Body>
+                {extractionStatus && (
+                  <Alert variant={extractionStatus.type} dismissible onClose={() => setExtractionStatus(null)} className="mb-3">
+                    {extractionStatus.message}
+                  </Alert>
+                )}
+
+                {!aadharCard ? (
+                  <div
+                    className={`border-2 border-dashed rounded p-4 text-center ${aadharDragActive ? 'border-primary bg-light' : 'border-secondary'}`}
+                    onDragEnter={handleAadharDrag}
+                    onDragLeave={handleAadharDrag}
+                    onDragOver={handleAadharDrag}
+                    onDrop={handleAadharDrop}
+                    style={{ cursor: 'pointer', minHeight: '120px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}
+                  >
+                    <div className="mb-2">
+                      <i className="bi bi-cloud-upload" style={{ fontSize: '2rem', color: '#6c757d' }}></i>
+                    </div>
+                    <p className="mb-2">
+                      <strong>Drag & Drop</strong> your Aadhar card here or
+                    </p>
+                    <label htmlFor="aadhar-file-input" className="btn btn-outline-primary btn-sm">
+                      Browse File
+                    </label>
+                    <input
+                      id="aadhar-file-input"
+                      type="file"
+                      accept="image/*"
+                      onChange={handleAadharFileChange}
+                      style={{ display: 'none' }}
+                      disabled={isExtractingAadhar}
+                    />
+                    <small className="text-muted mt-2">
+                      AI will extract your Name, Address, DOB, and Aadhar number
+                    </small>
+                  </div>
+                ) : (
+                  <div className="d-flex align-items-center justify-content-between p-3 border rounded bg-light">
+                    <div className="d-flex align-items-center">
+                      <i className="bi bi-file-earmark-image text-success me-2" style={{ fontSize: '1.5rem' }}></i>
+                      <div>
+                        <strong>{aadharCard.name}</strong>
+                        <br />
+                        <small className="text-muted">{(aadharCard.size / 1024 / 1024).toFixed(2)} MB</small>
+                      </div>
+                    </div>
+                    {isExtractingAadhar ? (
+                      <div className="spinner-border spinner-border-sm text-primary" role="status">
+                        <span className="visually-hidden">Extracting...</span>
+                      </div>
+                    ) : (
+                      <Button variant="outline-danger" size="sm" onClick={removeAadharCard}>
+                        Remove
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </Card.Body>
+            </Card>
+
+            {/* Personal Information */}
+            <Card className="shadow-sm mb-4">
+              <Card.Body>
+                <h5 className="fw-bold mb-3 text-primary">
+                  <i className="bi bi-person-circle me-2"></i>Personal Information
+                </h5>
+                <Row>
+                  <Col md={6} className="mb-3">
+                    <Form.Group>
+                      <Form.Label>Full Name <span className="text-danger">*</span></Form.Label>
+                      <Form.Control
+                        type="text"
+                        name="fullName"
+                        value={formData.fullName}
+                        onChange={handleInputChange}
+                        required
+                        placeholder="Enter your full name"
+                      />
+                    </Form.Group>
+                  </Col>
+                  <Col md={6} className="mb-3">
+                    <Form.Group>
+                      <Form.Label>Date of Birth <span className="text-danger">*</span></Form.Label>
+                      <Form.Control
+                        type="date"
+                        name="dateOfBirth"
+                        value={formData.dateOfBirth}
+                        onChange={handleInputChange}
+                        required
+                      />
+                    </Form.Group>
+                  </Col>
+                  <Col md={6} className="mb-3">
+                    <Form.Group>
+                      <Form.Label>Email Address <span className="text-danger">*</span></Form.Label>
+                      <Form.Control
+                        type="email"
+                        name="email"
+                        value={formData.email}
+                        onChange={handleInputChange}
+                        required
+                        placeholder="your.email@example.com"
+                      />
+                    </Form.Group>
+                  </Col>
+                  <Col md={6} className="mb-3">
+                    <Form.Group>
+                      <Form.Label>Phone Number <span className="text-danger">*</span></Form.Label>
+                      <Form.Control
+                        type="tel"
+                        name="phone"
+                        value={formData.phone}
+                        onChange={handleInputChange}
+                        required
+                        placeholder="+1 (555) 123-4567"
+                      />
+                    </Form.Group>
+                  </Col>
+                  <Col md={12} className="mb-3">
+                    <Form.Group>
+                      <Form.Label>Tax ID / SSN</Form.Label>
+                      <Form.Control
+                        type="text"
+                        name="taxId"
+                        value={formData.taxId}
+                        onChange={handleInputChange}
+                        placeholder="XXX-XX-XXXX (Optional)"
+                      />
+                      <Form.Text className="text-muted">
+                        Your information is encrypted and secure
+                      </Form.Text>
+                    </Form.Group>
+                  </Col>
+                </Row>
+              </Card.Body>
+            </Card>
+
+            {/* Address Information */}
+            <Card className="shadow-sm mb-4">
+              <Card.Body>
+                <h5 className="fw-bold mb-3 text-primary">
+                  <i className="bi bi-house-door me-2"></i>Address Information
+                </h5>
+                <Row>
+                  <Col md={12} className="mb-3">
+                    <Form.Group>
+                      <Form.Label>Address Line 1 <span className="text-danger">*</span></Form.Label>
+                      <Form.Control
+                        type="text"
+                        name="addressLine1"
+                        value={formData.addressLine1}
+                        onChange={handleInputChange}
+                        required
+                        placeholder="Street address, P.O. box"
+                      />
+                    </Form.Group>
+                  </Col>
+                  <Col md={12} className="mb-3">
+                    <Form.Group>
+                      <Form.Label>Address Line 2</Form.Label>
+                      <Form.Control
+                        type="text"
+                        name="addressLine2"
+                        value={formData.addressLine2}
+                        onChange={handleInputChange}
+                        placeholder="Apartment, suite, unit, building, floor, etc."
+                      />
+                    </Form.Group>
+                  </Col>
+                  <Col md={4} className="mb-3">
+                    <Form.Group>
+                      <Form.Label>City <span className="text-danger">*</span></Form.Label>
+                      <Form.Control
+                        type="text"
+                        name="city"
+                        value={formData.city}
+                        onChange={handleInputChange}
+                        required
+                      />
+                    </Form.Group>
+                  </Col>
+                  <Col md={4} className="mb-3">
+                    <Form.Group>
+                      <Form.Label>State <span className="text-danger">*</span></Form.Label>
+                      <Form.Control
+                        as="select"
+                        name="state"
+                        value={formData.state}
+                        onChange={handleInputChange}
+                        required
+                      >
+                        <option value="">Select State</option>
+                        <option value="CA">California</option>
+                        <option value="NY">New York</option>
+                        <option value="TX">Texas</option>
+                        <option value="FL">Florida</option>
+                        {/* Add more states as needed */}
+                      </Form.Control>
+                    </Form.Group>
+                  </Col>
+                  <Col md={4} className="mb-3">
+                    <Form.Group>
+                      <Form.Label>ZIP Code <span className="text-danger">*</span></Form.Label>
+                      <Form.Control
+                        type="text"
+                        name="zipCode"
+                        value={formData.zipCode}
+                        onChange={handleInputChange}
+                        required
+                        placeholder="12345"
+                      />
+                    </Form.Group>
+                  </Col>
+                </Row>
+              </Card.Body>
+            </Card>
+
+            {/* Policy Information */}
+            <Card className="shadow-sm mb-4">
+              <Card.Body>
+                <h5 className="fw-bold mb-3 text-primary">
+                  <i className="bi bi-shield-check me-2"></i>Policy Information
+                </h5>
+                <Row>
+                  <Col md={6} className="mb-3">
+                    <Form.Group>
+                      <Form.Label>Line of Business <span className="text-danger">*</span></Form.Label>
+                      <Form.Control
+                        as="select"
+                        name="lineOfBusiness"
+                        value={formData.lineOfBusiness}
+                        onChange={handleInputChange}
+                        required
+                      >
+                        <option value="Auto">Auto Insurance</option>
+                        <option value="Property">Property Insurance</option>
+                        <option value="Health">Health Insurance</option>
+                        <option value="Life">Life Insurance</option>
+                        <option value="Business">Business Insurance</option>
+                      </Form.Control>
+                    </Form.Group>
+                  </Col>
+                  <Col md={6} className="mb-3">
+                    <Form.Group>
+                      <Form.Label>Coverage Type <span className="text-danger">*</span></Form.Label>
+                      <Form.Control
+                        type="text"
+                        name="coverageType"
+                        value={formData.coverageType}
+                        onChange={handleInputChange}
+                        required
+                        placeholder="e.g., Comprehensive, Collision, Liability"
+                      />
+                    </Form.Group>
+                  </Col>
+                  <Col md={6} className="mb-3">
+                    <Form.Group>
+                      <Form.Label>Desired Effective Date <span className="text-danger">*</span></Form.Label>
+                      <Form.Control
+                        type="date"
+                        name="effectiveFrom"
+                        value={formData.effectiveFrom}
+                        onChange={handleInputChange}
+                        required
+                        min={new Date().toISOString().split('T')[0]}
+                      />
+                    </Form.Group>
+                  </Col>
+                  <Col md={6} className="mb-3">
+                    <Form.Group>
+                      <Form.Label>Coverage Limit ($) <span className="text-danger">*</span></Form.Label>
+                      <Form.Control
+                        type="number"
+                        name="coverageLimitAmount"
+                        value={formData.coverageLimitAmount}
+                        onChange={handleInputChange}
+                        required
+                        placeholder="100000"
+                        min="0"
+                        step="1000"
+                      />
+                    </Form.Group>
+                  </Col>
+                  <Col md={6} className="mb-3">
+                    <Form.Group>
+                      <Form.Label>Deductible Amount ($) <span className="text-danger">*</span></Form.Label>
+                      <Form.Control
+                        type="number"
+                        name="deductibleAmount"
+                        value={formData.deductibleAmount}
+                        onChange={handleInputChange}
+                        required
+                        placeholder="1000"
+                        min="0"
+                        step="100"
+                      />
+                    </Form.Group>
+                  </Col>
+                </Row>
+              </Card.Body>
+            </Card>
+
+            {/* Additional Information */}
+            <Card className="shadow-sm mb-4">
+              <Card.Body>
+                <h5 className="fw-bold mb-3 text-primary">
+                  <i className="bi bi-chat-text me-2"></i>Additional Information
+                </h5>
+                <Form.Group>
+                  <Form.Label>Additional Notes or Questions</Form.Label>
+                  <Form.Control
+                    as="textarea"
+                    rows={4}
+                    name="additionalNotes"
+                    value={formData.additionalNotes}
+                    onChange={handleInputChange}
+                    placeholder="Please provide any additional details or specific requirements for your insurance coverage..."
+                  />
+                </Form.Group>
+              </Card.Body>
+            </Card>
+          </Col>
+
+          {/* Right Column - Document Upload & Summary */}
+          <Col lg={4}>
+            {/* Document Upload */}
+            <Card className="shadow-sm mb-4">
+              <Card.Body>
+                <h5 className="fw-bold mb-3 text-primary">
+                  <i className="bi bi-file-earmark-arrow-up me-2"></i>Supporting Documents
+                </h5>
+                <p className="text-muted small mb-3">
+                  Upload relevant documents (Driver's License, Vehicle Registration, etc.)
+                </p>
+                
+                <div
+                  className={`border-2 border-dashed rounded p-4 text-center mb-3 ${
+                    dragActive ? 'border-primary bg-light' : 'border-secondary'
+                  }`}
+                  onDragEnter={handleDrag}
+                  onDragLeave={handleDrag}
+                  onDragOver={handleDrag}
+                  onDrop={handleDrop}
+                  style={{ cursor: 'pointer', transition: 'all 0.3s' }}
+                  onClick={() => document.getElementById('fileInput').click()}
+                >
+                  <i className="bi bi-cloud-upload fs-1 text-muted mb-2 d-block"></i>
+                  <p className="mb-2">
+                    <strong>Drag & drop files here</strong>
+                  </p>
+                  <p className="text-muted small mb-2">or</p>
+                  <Button variant="outline-primary" size="sm">
+                    Browse Files
+                  </Button>
+                  <input
+                    id="fileInput"
+                    type="file"
+                    multiple
+                    onChange={handleFileChange}
+                    style={{ display: 'none' }}
+                    accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                  />
+                  <p className="text-muted small mt-2 mb-0">
+                    Accepted: PDF, JPG, PNG, DOC (Max 10MB each)
+                  </p>
+                </div>
+
+                {documents.length > 0 && (
+                  <div>
+                    <h6 className="fw-bold mb-2">Uploaded Files ({documents.length})</h6>
+                    {documents.map((doc, index) => (
+                      <div
+                        key={index}
+                        className="d-flex align-items-center justify-content-between p-2 mb-2 bg-light rounded"
+                      >
+                        <div className="d-flex align-items-center flex-grow-1" style={{ minWidth: 0 }}>
+                          <i className="bi bi-file-earmark-text text-primary me-2"></i>
+                          <div style={{ minWidth: 0, flex: 1 }}>
+                            <div className="text-truncate small" title={doc.name}>
+                              {doc.name}
+                            </div>
+                            <small className="text-muted">{doc.size} MB</small>
+                          </div>
+                        </div>
+                        <Button
+                          variant="link"
+                          size="sm"
+                          className="text-danger p-0 ms-2"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            removeDocument(index);
+                          }}
+                        >
+                          <i className="bi bi-x-circle"></i>
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </Card.Body>
+            </Card>
+
+            {/* AI Features Info */}
+            <Card className="shadow-sm mb-4" style={{ 
+              background: 'linear-gradient(135deg, rgba(255,230,0,0.1) 0%, rgba(99,102,241,0.1) 100%)',
+              border: '1px solid rgba(99,102,241,0.2)'
+            }}>
+              <Card.Body>
+                <div className="d-flex align-items-center mb-3">
+                  <img src={sparkleIcon} alt="" style={{ width: '24px', height: '24px', marginRight: '10px' }} />
+                  <h6 className="fw-bold mb-0">AI-Powered Quote Processing</h6>
+                </div>
+                <ul className="small mb-0 ps-3">
+                  <li className="mb-2">Intelligent risk assessment based on your profile</li>
+                  <li className="mb-2">Document verification using AI OCR</li>
+                  <li className="mb-2">Instant eligibility check</li>
+                  <li className="mb-2">Personalized coverage recommendations</li>
+                  <li className="mb-0">24-hour quote delivery guarantee</li>
+                </ul>
+              </Card.Body>
+            </Card>
+
+            {/* Submit Button */}
+            <div className="d-grid">
+              <Button
+                variant="primary"
+                size="lg"
+                type="submit"
+                disabled={isSubmitting}
+                className="fw-bold"
+              >
+                {isSubmitting ? (
+                  <>
+                    <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                    Processing...
+                  </>
+                ) : (
+                  <>
+                    <i className="bi bi-send me-2"></i>
+                    Submit Quote Request
+                  </>
+                )}
+              </Button>
+            </div>
+            
+            {isSubmitting && (
+              <div className="mt-3">
+                <small className="text-muted d-block mb-2">Analyzing your request...</small>
+                <ProgressBar animated now={100} variant="primary" />
+              </div>
+            )}
+          </Col>
+        </Row>
+      </Form>
+    </Container>
+  );
+};
+
+export default GetQuote;

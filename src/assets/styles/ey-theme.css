@@ -1,0 +1,720 @@
+/* 
+EY Tax Deep Researcher Theme
+============================
+Professional styling matching the provided screenshot
+Uses EY Interstate font family with proper color scheme and layout
+*/
+
+/* Root Variables */
+:root {
+  /* EY Gradient Colors from Screenshot */
+  --primary-gradient: linear-gradient(135deg, #6366F1 0%, #8B5CF6 20%, #EC4899 40%, #F97316 60%, #EAB308 80%, #10B981 100%);
+  --card-gradient: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.9) 100%);
+  --welcome-gradient: linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.6) 100%);
+  
+  /* EY Brand Colors */
+  --ey-yellow: #FFE600;
+  --ey-dark: #2E2E38;
+  --ey-purple: #6366F1;
+  --ey-blue: #3B82F6;
+  --ey-pink: #EC4899;
+  
+  /* Text Colors */
+  --text-primary: #1F2937;
+  --text-secondary: #6B7280;
+  --text-light: #9CA3AF;
+  --text-muted: #D1D5DB;
+  
+  /* UI Colors */
+  --border-color: rgba(255,255,255,0.2);
+  --shadow-light: rgba(0,0,0,0.1);
+  --shadow-medium: rgba(0,0,0,0.15);
+  
+  /* Status Colors */
+  --status-completed: #10B981;
+  --status-progress: #3B82F6;
+  --status-draft: #6B7280;
+}
+
+/* Global Body Styling with EY Interstate Font */
+body {
+  background: var(--primary-gradient);
+  min-height: 100vh;
+  font-family: var(--font-primary);
+  color: var(--text-primary);
+  font-weight: 400;
+  margin: 0;
+  padding: 0;
+}
+
+/* Global Typography with EY Interstate */
+* {
+  font-family: var(--font-primary);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-headings);
+  color: var(--text-primary);
+}
+
+h1 { font-weight: 700; font-size: 2.5rem; }
+h2 { font-weight: 700; font-size: 2rem; }
+h3 { font-weight: 500; font-size: 1.5rem; }
+h4 { font-weight: 500; font-size: 1.25rem; }
+h5 { font-weight: 500; font-size: 1.125rem; }
+h6 { font-weight: 400; font-size: 1rem; }
+
+p, span, div, a, label, input, select, textarea, button {
+  font-family: var(--font-body);
+}
+
+/* EY Header with Prominent Logo Positioning */
+.ey-header {
+  background: rgba(31, 41, 55, 0.95);
+  backdrop-filter: blur(15px);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  padding: 1rem 0;
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+}
+
+.ey-header .container-fluid {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+/* EY Brand Section - Top Left Positioning */
+.ey-brand-section {
+  display: flex;
+  align-items: center;
+}
+
+.ey-logo-brand {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  padding: 0.5rem 0;
+}
+
+.ey-logo-img {
+  height: 48px;
+  width: auto;
+  margin-right: 1rem;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+}
+
+.ey-brand-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.ey-main-title {
+  font-family: var(--font-headings);
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: white;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.ey-sub-title {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 0.875rem;
+  color: rgba(255,255,255,0.8);
+  margin-top: 0.125rem;
+  letter-spacing: 0.025em;
+}
+
+/* Navigation Menu - Right Side */
+.ey-navigation {
+  display: flex;
+  align-items: center;
+}
+
+.nav-menu {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  align-items: center;
+}
+
+.nav-item {
+  margin-left: 2rem;
+}
+
+.nav-link {
+  font-family: var(--font-body);
+  color: rgba(255,255,255,0.9) !important;
+  font-weight: 400;
+  font-size: 0.95rem;
+  padding: 0.75rem 0 !important;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  border-bottom: 2px solid transparent;
+}
+
+.nav-link:hover {
+  color: var(--ey-yellow) !important;
+  border-bottom-color: var(--ey-yellow);
+}
+
+/* Responsive Design for Mobile */
+@media (max-width: 768px) {
+  .ey-header .container-fluid {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0 1rem;
+  }
+  
+  .ey-brand-section {
+    width: 100%;
+    margin-bottom: 1rem;
+  }
+  
+  .ey-logo-img {
+    height: 40px;
+    margin-right: 0.75rem;
+  }
+  
+  .ey-main-title {
+    font-size: 1.25rem;
+  }
+  
+  .ey-sub-title {
+    font-size: 0.8rem;
+  }
+  
+  .ey-navigation {
+    width: 100%;
+  }
+  
+  .nav-menu {
+    width: 100%;
+    justify-content: space-around;
+  }
+  
+  .nav-item {
+    margin-left: 0;
+  }
+  
+  .nav-link {
+    font-size: 0.9rem;
+    padding: 0.5rem 0 !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .ey-brand-text {
+    align-items: flex-start;
+  }
+  
+  .ey-main-title {
+    font-size: 1.1rem;
+  }
+  
+  .ey-sub-title {
+    font-size: 0.75rem;
+  }
+  
+  .nav-menu {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  
+  .nav-link {
+    font-size: 0.85rem;
+  }
+}
+
+/* Welcome Section Styling */
+.welcome-section {
+  background: var(--welcome-gradient);
+  border-radius: 12px;
+  padding: 2rem;
+  margin: 1.5rem auto 2rem auto;
+  max-width: 1200px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+}
+
+.welcome-title {
+  font-family: var(--font-headings);
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 1rem;
+}
+
+.welcome-text {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 0;
+}
+
+/* Your Spaces Section */
+.spaces-section {
+  margin-top: 2rem;
+}
+
+.spaces-section h3 {
+  font-family: var(--font-headings);
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 2rem;
+  display: flex;
+  align-items: center;
+}
+
+.spaces-section h3 i {
+  color: var(--ey-purple);
+  margin-right: 0.75rem;
+}
+
+/* Navigation Tabs */
+.nav-tabs {
+  border-bottom: 1px solid rgba(255,255,255,0.2);
+  margin-bottom: 2rem;
+}
+
+.nav-tabs .nav-link {
+  font-family: var(--font-body);
+  font-weight: 400;
+  color: var(--text-secondary);
+  border: none;
+  background: none;
+  padding: 1rem 0;
+  margin-right: 2rem;
+  border-bottom: 2px solid transparent;
+}
+
+.nav-tabs .nav-link.active {
+  font-weight: 500;
+  color: var(--text-primary);
+  border-bottom: 2px solid var(--ey-purple);
+  background: none;
+}
+
+/* Spaces Grid */
+.spaces-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+/* Space Cards */
+.space-card {
+  background: var(--card-gradient);
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.2);
+  box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+  height: 280px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.space-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.space-card-header {
+  padding: 1.5rem 1.5rem 1rem 1.5rem;
+  flex-grow: 1;
+}
+
+.space-card-title {
+  font-family: var(--font-headings);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 1rem;
+  line-height: 1.4;
+}
+
+.space-card-footer {
+  padding: 1rem 1.5rem 1.5rem 1.5rem;
+  border-top: 1px solid rgba(0,0,0,0.05);
+}
+
+/* Add New Space Card */
+.add-space-card {
+  background: linear-gradient(145deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+  border: 2px dashed rgba(255,255,255,0.3);
+  border-radius: 12px;
+  height: 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.add-space-card:hover {
+  border-color: var(--ey-purple);
+  background: linear-gradient(145deg, rgba(99, 102, 241, 0.1) 0%, rgba(99, 102, 241, 0.05) 100%);
+  transform: translateY(-2px);
+}
+
+.add-space-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--ey-purple) 0%, var(--ey-blue) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.add-space-icon i {
+  font-size: 1.5rem;
+  color: white;
+}
+
+.add-space-title {
+  font-family: var(--font-headings);
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+}
+
+.add-space-text {
+  font-family: var(--font-body);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+/* Status Badges */
+.status-badge {
+  font-family: var(--font-body);
+  display: inline-block;
+  padding: 0.375rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  margin-bottom: 1rem;
+}
+
+.status-completed {
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--status-completed);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.status-progress {
+  background: rgba(59, 130, 246, 0.1);
+  color: var(--status-progress);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+}
+
+.status-draft {
+  background: rgba(107, 114, 128, 0.1);
+  color: var(--status-draft);
+  border: 1px solid rgba(107, 114, 128, 0.2);
+}
+
+/* Metrics Display */
+.metric-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  padding: 0.25rem 0;
+}
+
+.metric-label {
+  font-family: var(--font-body);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.metric-value {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.metric-highlight {
+  font-family: var(--font-body);
+  background: linear-gradient(135deg, var(--ey-yellow) 0%, #F59E0B 100%);
+  color: var(--text-primary);
+  padding: 0.25rem 0.5rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+/* Last Updated Text */
+.last-updated {
+  font-family: var(--font-body);
+  color: var(--text-light);
+  font-size: 0.75rem;
+  font-weight: 400;
+  margin-top: 0.75rem;
+}
+
+/* Button Styling */
+.btn-primary {
+  font-family: var(--font-body);
+  background: linear-gradient(135deg, var(--ey-purple) 0%, var(--ey-blue) 100%);
+  border: none;
+  border-radius: 8px;
+  padding: 0.75rem 1.5rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+}
+
+.btn-outline-secondary {
+  font-family: var(--font-body);
+  border: 1px solid var(--text-light);
+  color: var(--text-secondary);
+  border-radius: 8px;
+  padding: 0.75rem 1.5rem;
+  font-weight: 400;
+  transition: all 0.3s ease;
+}
+
+.btn-outline-secondary:hover {
+  background: var(--text-secondary);
+  border-color: var(--text-secondary);
+  color: white;
+}
+
+/* Form Styling */
+.form-control, .form-select {
+  font-family: var(--font-body);
+  border: 1px solid rgba(0,0,0,0.1);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  background: rgba(255,255,255,0.9);
+  font-weight: 400;
+  transition: all 0.3s ease;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--ey-purple);
+  box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25);
+  background: white;
+}
+
+.form-label {
+  font-family: var(--font-body);
+  color: var(--text-primary);
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
+/* Card Styling */
+.card {
+  background: var(--card-gradient);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.card-header {
+  background: linear-gradient(135deg, var(--ey-purple) 0%, var(--ey-blue) 100%) !important;
+  border: none;
+  padding: 1.5rem;
+  border-radius: 12px 12px 0 0 !important;
+}
+
+.card-header h4, .card-header h5 {
+  font-family: var(--font-headings);
+  color: white !important;
+  font-weight: 500;
+  margin: 0;
+}
+
+.card-body {
+  padding: 1.5rem;
+}
+
+/* Alert Styling */
+.alert {
+  font-family: var(--font-body);
+  border: none;
+  border-radius: 8px;
+  backdrop-filter: blur(10px);
+}
+
+.alert-info {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(59, 130, 246, 0.05) 100%);
+  border-left: 4px solid var(--status-progress);
+}
+
+/* Container and Layout */
+.container, .container-fluid {
+  max-width: 1200px;
+}
+
+.dashboard-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* Animation Classes */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+/* Font Weight Utilities */
+.fw-light { font-weight: 300 !important; }
+.fw-normal { font-weight: 400 !important; }
+.fw-medium { font-weight: 500 !important; }
+.fw-semibold { font-weight: 500 !important; }
+.fw-bold { font-weight: 700 !important; }
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .welcome-section {
+    margin: 1rem;
+    padding: 1.5rem;
+  }
+  
+  .spaces-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  
+  .space-card, .add-space-card {
+    height: auto;
+    min-height: 200px;
+  }
+  
+  .dashboard-container {
+    padding: 0 1rem;
+  }
+  
+  .nav-tabs .nav-link {
+    margin-right: 1rem;
+    font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .welcome-title {
+    font-size: 1.25rem;
+  }
+  
+  .welcome-text {
+    font-size: 0.875rem;
+  }
+  
+  .spaces-section h3 {
+    font-size: 1.25rem;
+  }
+}
+
+/* Tab Filtering Animation */
+.space-card {
+  transition: all 0.3s ease, opacity 0.3s ease;
+}
+
+.space-card[style*="display: none"] {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+/* Tab Hover Effects */
+.nav-tabs .nav-link:hover {
+  color: var(--ey-purple) !important;
+  border-bottom-color: rgba(99, 102, 241, 0.3);
+}
+
+/* Main Content Card */
+.main-content-card {
+  background: var(--card-gradient);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+  backdrop-filter: blur(20px);
+  margin: 1rem 0;
+}
+
+.main-content-card .card-body {
+  padding: 2rem;
+}
+
+/* Client List Cards */
+.client-list-card {
+  background: rgba(255,255,255,0.7);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+  margin-bottom: 1rem;
+}
+
+.client-list-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.client-list-card .card-body {
+  padding: 1.5rem;
+}
+
+.client-list-card h5 {
+  font-family: var(--font-headings);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.client-list-card .text-muted {
+  font-family: var(--font-body);
+  color: var(--text-secondary);
+}
