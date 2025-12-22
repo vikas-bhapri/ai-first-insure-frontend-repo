@@ -9,7 +9,7 @@ const SIUDashboard = () => {
   const [userInfo] = useState(() => JSON.parse(localStorage.getItem('user_info') || '{}'));
 
   return (
-    <Container className="mt-4 mb-5">
+    <Container fluid className="mt-4 mb-5">
       {/* Welcome Header */}
       <div className="mb-4 p-4 rounded shadow-sm" style={{ 
         background: 'linear-gradient(135deg, rgba(239,68,68,0.15) 0%, rgba(249,115,22,0.15) 100%)',

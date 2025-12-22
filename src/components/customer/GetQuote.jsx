@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Container, Row, Col, Card, Form, Button, Alert, ProgressBar } from 'react-bootstrap';
+import { Container, Row, Col, Card, Form, Button, Alert, ProgressBar, Breadcrumb } from 'react-bootstrap';
 import { customerAPI } from '../../services/api';
 import sparkleIcon from '../../assets/images/sparkle.svg';
 
@@ -28,6 +28,29 @@ const GetQuote = () => {
     coverageLimitAmount: '',
     deductibleAmount: '',
     
+    // Auto Insurance Specific Fields
+    autoVehicleMake: '',
+    autoVehicleModel: '',
+    autoVehicleYear: '',
+    autoVIN: '',
+    autoAnnualMileage: '',
+    autoPrimaryUse: 'Personal',
+    autoNumDrivers: '1',
+    autoDriversLicenseNumber: '',
+    autoAccidentsLast5Years: 'No',
+    autoAccidentsDetails: '',
+    
+    // Health Insurance Specific Fields
+    healthNumPeopleCovered: '1',
+    healthDependents: '',
+    healthPreExistingConditions: 'No',
+    healthPreExistingDetails: '',
+    healthSmokerStatus: 'No',
+    healthAnnualIncome: '',
+    healthPreviousInsurance: 'No',
+    healthPreviousInsuranceDetails: '',
+    healthPreferredNetwork: 'PPO',
+    
     // Additional Information
     additionalNotes: ''
   });
@@ -37,16 +60,71 @@ const GetQuote = () => {
   const [dragActive, setDragActive] = useState(false);
   const [aadharDragActive, setAadharDragActive] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null);
+  const [outOfScopeAlert, setOutOfScopeAlert] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isExtractingAadhar, setIsExtractingAadhar] = useState(false);
   const [extractionStatus, setExtractionStatus] = useState(null);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
+    
+    // Handle Line of Business change
+    if (name === 'lineOfBusiness') {
+      // Check if selected insurance type is out of scope
+      if (value === 'Property' || value === 'Life' || value === 'Business') {
+        setOutOfScopeAlert(true);
+        setTimeout(() => setOutOfScopeAlert(false), 5000); // Hide after 5 seconds
+      } else {
+        setOutOfScopeAlert(false);
+      }
+      
+      // Reset coverage type when line of business changes
+      setFormData(prev => ({
+        ...prev,
+        [name]: value,
+        coverageType: '' // Reset coverage type to force re-selection
+      }));
+      return;
+    }
+    
     setFormData(prev => ({
       ...prev,
       [name]: value
     }));
+  };
+
+  // Get coverage type options based on line of business
+  const getCoverageTypeOptions = () => {
+    switch (formData.lineOfBusiness) {
+      case 'Auto':
+        return [
+          { value: '', label: 'Select Coverage Type' },
+          { value: 'Liability Only', label: 'Liability Only' },
+          { value: 'Collision', label: 'Collision' },
+          { value: 'Comprehensive', label: 'Comprehensive' },
+          { value: 'Full Coverage', label: 'Full Coverage (Collision + Comprehensive)' }
+        ];
+      case 'Health':
+        return [
+          { value: '', label: 'Select Coverage Type' },
+          { value: 'HMO', label: 'HMO (Health Maintenance Organization)' },
+          { value: 'PPO', label: 'PPO (Preferred Provider Organization)' },
+          { value: 'EPO', label: 'EPO (Exclusive Provider Organization)' },
+          { value: 'POS', label: 'POS (Point of Service)' },
+          { value: 'HDHP', label: 'HDHP (High Deductible Health Plan)' },
+          { value: 'Catastrophic', label: 'Catastrophic Coverage' }
+        ];
+      case 'Property':
+      case 'Life':
+      case 'Business':
+        return [
+          { value: '', label: 'Select Coverage Type' },
+          { value: 'Standard', label: 'Standard Coverage' },
+          { value: 'Premium', label: 'Premium Coverage' }
+        ];
+      default:
+        return [{ value: '', label: 'Select Coverage Type' }];
+    }
   };
 
   const handleDrag = (e) => {
@@ -287,7 +365,15 @@ const GetQuote = () => {
   };
 
   return (
-    <Container className="py-4">
+    <Container fluid className="py-4">
+      {/* Breadcrumb Navigation */}
+      <Breadcrumb className="mb-3">
+        <Breadcrumb.Item onClick={() => navigate('/customer/dashboard')} style={{ cursor: 'pointer' }}>
+          🏠 Dashboard
+        </Breadcrumb.Item>
+        <Breadcrumb.Item active>Get Quote</Breadcrumb.Item>
+      </Breadcrumb>
+
       {/* Header */}
       <div className="mb-4">
         <div className="d-flex align-items-center mb-2">
@@ -305,18 +391,33 @@ const GetQuote = () => {
         </Alert>
       )}
 
+      {outOfScopeAlert && (
+        <Alert variant="warning" dismissible onClose={() => setOutOfScopeAlert(false)}>
+          <Alert.Heading>
+            <i className="bi bi-exclamation-triangle me-2"></i>Feature Not Available
+          </Alert.Heading>
+          <p className="mb-0">
+            <strong>{formData.lineOfBusiness} Insurance</strong> quotes are currently out of scope. 
+            Please select <strong>Auto Insurance</strong> or <strong>Health Insurance</strong> for now.
+          </p>
+          <small className="text-muted">
+            We're working on expanding our offerings. Check back soon!
+          </small>
+        </Alert>
+      )}
+
       <Form onSubmit={handleSubmit}>
         <Row>
           {/* Left Column - Personal & Policy Information */}
           <Col lg={8}>
-            {/* Aadhar Card Upload - NEW SECTION */}
+            {/* Identity Document Upload - AI-Powered Quick Fill */}
             <Card className="shadow-sm mb-4" style={{ borderLeft: '4px solid #2E7D32' }}>
               <Card.Header className="bg-light">
                 <div className="d-flex align-items-center">
                   <img src={sparkleIcon} alt="" style={{ width: '24px', height: '24px', marginRight: '8px' }} />
-                  <h5 className="mb-0">🪪 Quick Fill with Aadhar Card (Optional)</h5>
+                  <h5 className="mb-0">🪪 AI Quick Fill with ID Document (Optional)</h5>
                 </div>
-                <small className="text-muted">Upload your Aadhar card to auto-fill personal and address details</small>
+                <small className="text-muted">Upload your ID (Passport, Driver's License, National ID, Aadhar, Voter ID, etc.) to auto-fill your details</small>
               </Card.Header>
               <Card.Body>
                 {extractionStatus && (
@@ -338,7 +439,7 @@ const GetQuote = () => {
                       <i className="bi bi-cloud-upload" style={{ fontSize: '2rem', color: '#6c757d' }}></i>
                     </div>
                     <p className="mb-2">
-                      <strong>Drag & Drop</strong> your Aadhar card here or
+                      <strong>Drag & Drop</strong> your ID document here or
                     </p>
                     <label htmlFor="aadhar-file-input" className="btn btn-outline-primary btn-sm">
                       Browse File
@@ -565,13 +666,18 @@ const GetQuote = () => {
                     <Form.Group>
                       <Form.Label>Coverage Type <span className="text-danger">*</span></Form.Label>
                       <Form.Control
-                        type="text"
+                        as="select"
                         name="coverageType"
                         value={formData.coverageType}
                         onChange={handleInputChange}
                         required
-                        placeholder="e.g., Comprehensive, Collision, Liability"
-                      />
+                      >
+                        {getCoverageTypeOptions().map(option => (
+                          <option key={option.value} value={option.value}>
+                            {option.label}
+                          </option>
+                        ))}
+                      </Form.Control>
                     </Form.Group>
                   </Col>
                   <Col md={6} className="mb-3">
@@ -618,6 +724,349 @@ const GetQuote = () => {
                     </Form.Group>
                   </Col>
                 </Row>
+
+                {/* Auto Insurance Specific Fields */}
+                {formData.lineOfBusiness === 'Auto' && (
+                  <div className="mt-4 pt-4 border-top">
+                    <h6 className="fw-bold mb-3 text-info">
+                      <i className="bi bi-car-front me-2"></i>Auto Insurance Details
+                    </h6>
+                    <Row>
+                      <Col md={6} className="mb-3">
+                        <Form.Group>
+                          <Form.Label>Vehicle Make <span className="text-danger">*</span></Form.Label>
+                          <Form.Control
+                            type="text"
+                            name="autoVehicleMake"
+                            value={formData.autoVehicleMake}
+                            onChange={handleInputChange}
+                            required={formData.lineOfBusiness === 'Auto'}
+                            placeholder="e.g., Toyota, Honda, Ford"
+                          />
+                        </Form.Group>
+                      </Col>
+                      <Col md={6} className="mb-3">
+                        <Form.Group>
+                          <Form.Label>Vehicle Model <span className="text-danger">*</span></Form.Label>
+                          <Form.Control
+                            type="text"
+                            name="autoVehicleModel"
+                            value={formData.autoVehicleModel}
+                            onChange={handleInputChange}
+                            required={formData.lineOfBusiness === 'Auto'}
+                            placeholder="e.g., Camry, Accord, F-150"
+                          />
+                        </Form.Group>
+                      </Col>
+                      <Col md={6} className="mb-3">
+                        <Form.Group>
+                          <Form.Label>Vehicle Year <span className="text-danger">*</span></Form.Label>
+                          <Form.Control
+                            type="number"
+                            name="autoVehicleYear"
+                            value={formData.autoVehicleYear}
+                            onChange={handleInputChange}
+                            required={formData.lineOfBusiness === 'Auto'}
+                            placeholder="2024"
+                            min="1980"
+                            max={new Date().getFullYear() + 1}
+                          />
+                        </Form.Group>
+                      </Col>
+                      <Col md={6} className="mb-3">
+                        <Form.Group>
+                          <Form.Label>VIN (Vehicle Identification Number)</Form.Label>
+                          <Form.Control
+                            type="text"
+                            name="autoVIN"
+                            value={formData.autoVIN}
+                            onChange={handleInputChange}
+                            placeholder="17-digit VIN"
+                            maxLength="17"
+                          />
+                          <Form.Text className="text-muted">
+                            Optional - helps with accurate quote
+                          </Form.Text>
+                        </Form.Group>
+                      </Col>
+                      <Col md={6} className="mb-3">
+                        <Form.Group>
+                          <Form.Label>Annual Mileage <span className="text-danger">*</span></Form.Label>
+                          <Form.Control
+                            as="select"
+                            name="autoAnnualMileage"
+                            value={formData.autoAnnualMileage}
+                            onChange={handleInputChange}
+                            required={formData.lineOfBusiness === 'Auto'}
+                          >
+                            <option value="">Select Mileage Range</option>
+                            <option value="0-5000">0 - 5,000 miles/year</option>
+                            <option value="5000-10000">5,000 - 10,000 miles/year</option>
+                            <option value="10000-15000">10,000 - 15,000 miles/year</option>
+                            <option value="15000-20000">15,000 - 20,000 miles/year</option>
+                            <option value="20000+">20,000+ miles/year</option>
+                          </Form.Control>
+                          <Form.Text className="text-muted">
+                            Lower mileage may reduce premium
+                          </Form.Text>
+                        </Form.Group>
+                      </Col>
+                      <Col md={6} className="mb-3">
+                        <Form.Group>
+                          <Form.Label>Primary Use <span className="text-danger">*</span></Form.Label>
+                          <Form.Control
+                            as="select"
+                            name="autoPrimaryUse"
+                            value={formData.autoPrimaryUse}
+                            onChange={handleInputChange}
+                            required={formData.lineOfBusiness === 'Auto'}
+                          >
+                            <option value="Personal">Personal Use</option>
+                            <option value="Commute">Commute to Work</option>
+                            <option value="Business">Business Use</option>
+                          </Form.Control>
+                        </Form.Group>
+                      </Col>
+                      <Col md={6} className="mb-3">
+                        <Form.Group>
+                          <Form.Label>Number of Drivers <span className="text-danger">*</span></Form.Label>
+                          <Form.Control
+                            as="select"
+                            name="autoNumDrivers"
+                            value={formData.autoNumDrivers}
+                            onChange={handleInputChange}
+                            required={formData.lineOfBusiness === 'Auto'}
+                          >
+                            <option value="1">1 Driver</option>
+                            <option value="2">2 Drivers</option>
+                            <option value="3">3 Drivers</option>
+                            <option value="4+">4+ Drivers</option>
+                          </Form.Control>
+                        </Form.Group>
+                      </Col>
+                      <Col md={6} className="mb-3">
+                        <Form.Group>
+                          <Form.Label>Driver's License Number <span className="text-danger">*</span></Form.Label>
+                          <Form.Control
+                            type="text"
+                            name="autoDriversLicenseNumber"
+                            value={formData.autoDriversLicenseNumber}
+                            onChange={handleInputChange}
+                            required={formData.lineOfBusiness === 'Auto'}
+                            placeholder="Your driver's license number"
+                          />
+                        </Form.Group>
+                      </Col>
+                      <Col md={6} className="mb-3">
+                        <Form.Group>
+                          <Form.Label>Accidents in Last 5 Years <span className="text-danger">*</span></Form.Label>
+                          <Form.Control
+                            as="select"
+                            name="autoAccidentsLast5Years"
+                            value={formData.autoAccidentsLast5Years}
+                            onChange={handleInputChange}
+                            required={formData.lineOfBusiness === 'Auto'}
+                          >
+                            <option value="No">No Accidents</option>
+                            <option value="Yes">Yes, Had Accidents</option>
+                          </Form.Control>
+                        </Form.Group>
+                      </Col>
+                      {formData.autoAccidentsLast5Years === 'Yes' && (
+                        <Col md={6} className="mb-3">
+                          <Form.Group>
+                            <Form.Label>Accident Details <span className="text-danger">*</span></Form.Label>
+                            <Form.Control
+                              type="text"
+                              name="autoAccidentsDetails"
+                              value={formData.autoAccidentsDetails}
+                              onChange={handleInputChange}
+                              required={formData.autoAccidentsLast5Years === 'Yes'}
+                              placeholder="Number and brief description"
+                            />
+                          </Form.Group>
+                        </Col>
+                      )}
+                    </Row>
+                  </div>
+                )}
+
+                {/* Health Insurance Specific Fields */}
+                {formData.lineOfBusiness === 'Health' && (
+                  <div className="mt-4 pt-4 border-top">
+                    <h6 className="fw-bold mb-3 text-success">
+                      <i className="bi bi-heart-pulse me-2"></i>Health Insurance Details
+                    </h6>
+                    <Row>
+                      <Col md={6} className="mb-3">
+                        <Form.Group>
+                          <Form.Label>Number of People Covered <span className="text-danger">*</span></Form.Label>
+                          <Form.Control
+                            as="select"
+                            name="healthNumPeopleCovered"
+                            value={formData.healthNumPeopleCovered}
+                            onChange={handleInputChange}
+                            required={formData.lineOfBusiness === 'Health'}
+                          >
+                            <option value="1">Self Only (1)</option>
+                            <option value="2">Self + Spouse (2)</option>
+                            <option value="3">Self + Children (3+)</option>
+                            <option value="4">Family (4+)</option>
+                            <option value="other">Other</option>
+                          </Form.Control>
+                        </Form.Group>
+                      </Col>
+                      <Col md={6} className="mb-3">
+                        <Form.Group>
+                          <Form.Label>Dependents Details</Form.Label>
+                          <Form.Control
+                            type="text"
+                            name="healthDependents"
+                            value={formData.healthDependents}
+                            onChange={handleInputChange}
+                            placeholder="e.g., Spouse (35), Children (5, 8)"
+                          />
+                          <Form.Text className="text-muted">
+                            List ages of dependents to be covered
+                          </Form.Text>
+                        </Form.Group>
+                      </Col>
+                      <Col md={6} className="mb-3">
+                        <Form.Group>
+                          <Form.Label>Pre-existing Conditions <span className="text-danger">*</span></Form.Label>
+                          <Form.Control
+                            as="select"
+                            name="healthPreExistingConditions"
+                            value={formData.healthPreExistingConditions}
+                            onChange={handleInputChange}
+                            required={formData.lineOfBusiness === 'Health'}
+                          >
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                          </Form.Control>
+                        </Form.Group>
+                      </Col>
+                      {formData.healthPreExistingConditions === 'Yes' && (
+                        <Col md={6} className="mb-3">
+                          <Form.Group>
+                            <Form.Label>Pre-existing Condition Details <span className="text-danger">*</span></Form.Label>
+                            <Form.Control
+                              type="text"
+                              name="healthPreExistingDetails"
+                              value={formData.healthPreExistingDetails}
+                              onChange={handleInputChange}
+                              required={formData.healthPreExistingConditions === 'Yes'}
+                              placeholder="e.g., Diabetes, Hypertension"
+                            />
+                          </Form.Group>
+                        </Col>
+                      )}
+                      <Col md={6} className="mb-3">
+                        <Form.Group>
+                          <Form.Label>Smoker Status <span className="text-danger">*</span></Form.Label>
+                          <Form.Control
+                            as="select"
+                            name="healthSmokerStatus"
+                            value={formData.healthSmokerStatus}
+                            onChange={handleInputChange}
+                            required={formData.lineOfBusiness === 'Health'}
+                          >
+                            <option value="No">Non-Smoker</option>
+                            <option value="Yes">Smoker</option>
+                            <option value="Former">Former Smoker (Quit 12+ months ago)</option>
+                          </Form.Control>
+                          <Form.Text className="text-muted">
+                            Affects premium calculation
+                          </Form.Text>
+                        </Form.Group>
+                      </Col>
+                      <Col md={6} className="mb-3">
+                        <Form.Group>
+                          <Form.Label>Annual Income Range</Form.Label>
+                          <Form.Control
+                            as="select"
+                            name="healthAnnualIncome"
+                            value={formData.healthAnnualIncome}
+                            onChange={handleInputChange}
+                          >
+                            <option value="">Prefer not to say</option>
+                            <option value="0-25000">$0 - $25,000</option>
+                            <option value="25000-50000">$25,000 - $50,000</option>
+                            <option value="50000-75000">$50,000 - $75,000</option>
+                            <option value="75000-100000">$75,000 - $100,000</option>
+                            <option value="100000+">$100,000+</option>
+                          </Form.Control>
+                          <Form.Text className="text-muted">
+                            May qualify for subsidies or tax credits
+                          </Form.Text>
+                        </Form.Group>
+                      </Col>
+                      <Col md={6} className="mb-3">
+                        <Form.Group>
+                          <Form.Label>Previous Health Insurance <span className="text-danger">*</span></Form.Label>
+                          <Form.Control
+                            as="select"
+                            name="healthPreviousInsurance"
+                            value={formData.healthPreviousInsurance}
+                            onChange={handleInputChange}
+                            required={formData.lineOfBusiness === 'Health'}
+                          >
+                            <option value="No">No Previous Coverage</option>
+                            <option value="Yes">Yes, Had Coverage</option>
+                          </Form.Control>
+                        </Form.Group>
+                      </Col>
+                      {formData.healthPreviousInsurance === 'Yes' && (
+                        <Col md={6} className="mb-3">
+                          <Form.Group>
+                            <Form.Label>Previous Insurance Details</Form.Label>
+                            <Form.Control
+                              type="text"
+                              name="healthPreviousInsuranceDetails"
+                              value={formData.healthPreviousInsuranceDetails}
+                              onChange={handleInputChange}
+                              placeholder="Provider name and coverage period"
+                            />
+                          </Form.Group>
+                        </Col>
+                      )}
+                      <Col md={12} className="mb-3">
+                        <Form.Group>
+                          <Form.Label>Preferred Hospital Network <span className="text-danger">*</span></Form.Label>
+                          <div className="d-flex gap-3 mt-2">
+                            <Form.Check
+                              type="radio"
+                              label="PPO (Preferred Provider Organization) - More flexibility, higher cost"
+                              name="healthPreferredNetwork"
+                              value="PPO"
+                              checked={formData.healthPreferredNetwork === 'PPO'}
+                              onChange={handleInputChange}
+                              id="network-ppo"
+                            />
+                            <Form.Check
+                              type="radio"
+                              label="HMO (Health Maintenance Organization) - Lower cost, referrals required"
+                              name="healthPreferredNetwork"
+                              value="HMO"
+                              checked={formData.healthPreferredNetwork === 'HMO'}
+                              onChange={handleInputChange}
+                              id="network-hmo"
+                            />
+                            <Form.Check
+                              type="radio"
+                              label="EPO (Exclusive Provider Organization) - No referrals, network only"
+                              name="healthPreferredNetwork"
+                              value="EPO"
+                              checked={formData.healthPreferredNetwork === 'EPO'}
+                              onChange={handleInputChange}
+                              id="network-epo"
+                            />
+                          </div>
+                        </Form.Group>
+                      </Col>
+                    </Row>
+                  </div>
+                )}
               </Card.Body>
             </Card>
 

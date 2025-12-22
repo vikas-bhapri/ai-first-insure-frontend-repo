@@ -2,14 +2,16 @@
  * Claims Adjuster Dashboard - EY Themed
  */
 import React, { useState } from 'react';
-import { Container, Row, Col, Card } from 'react-bootstrap';
+import { Container, Row, Col, Card, Button } from 'react-bootstrap';
+import { useNavigate } from 'react-router-dom';
 import sparkleIcon from '../../assets/images/sparkle.svg';
 
 const AdjusterDashboard = () => {
+  const navigate = useNavigate();
   const [userInfo] = useState(() => JSON.parse(localStorage.getItem('user_info') || '{}'));
 
   return (
-    <Container className="mt-4 mb-5">
+    <Container fluid className="mt-4 mb-5">
       {/* Welcome Header */}
       <div className="mb-4 p-4 rounded shadow-sm" style={{ 
         background: 'linear-gradient(135deg, rgba(59,130,246,0.15) 0%, rgba(16,185,129,0.15) 100%)',
@@ -109,6 +111,51 @@ const AdjusterDashboard = () => {
                   <span style={{ fontSize: '28px' }}>💵</span>
                 </div>
               </div>
+            </Card.Body>
+          </Card>
+        </Col>
+      </Row>
+
+      {/* Quick Actions */}
+      <Row className="mb-4">
+        <Col>
+          <Card className="shadow-sm border-0" style={{ background: 'linear-gradient(145deg, #FFFFFF 0%, #F3F4F6 100%)' }}>
+            <Card.Body className="p-4">
+              <h4 className="mb-3 fw-bold">Quick Actions</h4>
+              <Row className="g-3">
+                <Col md={4}>
+                  <Button 
+                    variant="primary"
+                    className="w-100 py-3"
+                    onClick={() => navigate('/adjuster/review-claims')}
+                    style={{
+                      background: 'linear-gradient(145deg, #2E6FF3 0%, #1E40AF 100%)',
+                      border: 'none',
+                      fontSize: '1.1rem'
+                    }}
+                  >
+                    📋 Review Claims
+                  </Button>
+                </Col>
+                <Col md={4}>
+                  <Button 
+                    variant="outline-primary"
+                    className="w-100 py-3"
+                    style={{ fontSize: '1.1rem' }}
+                  >
+                    🔍 Search Claims
+                  </Button>
+                </Col>
+                <Col md={4}>
+                  <Button 
+                    variant="outline-success"
+                    className="w-100 py-3"
+                    style={{ fontSize: '1.1rem' }}
+                  >
+                    📊 Reports
+                  </Button>
+                </Col>
+              </Row>
             </Card.Body>
           </Card>
         </Col>

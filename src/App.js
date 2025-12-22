@@ -11,6 +11,10 @@ import UnderwriterDashboard from './components/dashboards/UnderwriterDashboard';
 import AdjusterDashboard from './components/dashboards/AdjusterDashboard';
 import SIUDashboard from './components/dashboards/SIUDashboard';
 import GetQuote from './components/customer/GetQuote';
+import FileClaim from './components/customer/FileClaim';
+import ViewClaims from './components/customer/ViewClaims';
+import ClaimDetails from './components/customer/ClaimDetails';
+import ReviewClaims from './components/adjuster/ReviewClaims';
 import { authAPI } from './services/api';
 import eyLogo from './assets/images/EY_logo_6.gif';
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -89,7 +93,7 @@ function App() {
       {/* Navigation Bar */}
       {isAuthenticated && (
         <Navbar bg="dark" variant="dark" expand="lg" className="shadow-sm">
-          <Container>
+          <Container fluid style={{ paddingLeft: '5px', paddingRight: '5px' }}>
             <Navbar.Brand href="/" className="fw-bold d-flex align-items-center">
               <img src={eyLogo} alt="EY" style={{ height: '40px', marginRight: '15px' }} />
               <span style={{ color: 'var(--ey-yellow, #FFE600)' }}>AI-First-Insure</span>
@@ -143,6 +147,33 @@ function App() {
         />
 
         <Route
+          path="/customer/file-claim"
+          element={
+            <ProtectedRoute requiredRole="customer">
+              <FileClaim />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/customer/claims"
+          element={
+            <ProtectedRoute requiredRole="customer">
+              <ViewClaims />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/customer/claims/:claimId"
+          element={
+            <ProtectedRoute requiredRole="customer">
+              <ClaimDetails />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
           path="/dashboard/underwriter"
           element={
             <ProtectedRoute requiredRole="underwriter">
@@ -156,6 +187,15 @@ function App() {
           element={
             <ProtectedRoute requiredRole="adjuster">
               <AdjusterDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/adjuster/review-claims"
+          element={
+            <ProtectedRoute requiredRole="adjuster">
+              <ReviewClaims />
             </ProtectedRoute>
           }
         />

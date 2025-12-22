@@ -13,7 +13,7 @@ const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  withCredentials: false, // Set to false for JWT (no cookies needed)
+  withCredentials: true, // Must match backend CORS supports_credentials
 });
 
 // Request interceptor to add JWT token
@@ -79,6 +79,23 @@ export const customerAPI = {
   getQuotes: () =>
     api.get('/customer/quotes'),
   
+  deleteQuote: (quoteId) =>
+    api.delete(`/customer/quotes/${quoteId}`),
+  
+  processPayment: (data) =>
+    api.post('/customer/process-payment', data),
+  
+  submitClaim: (data) => {
+    // Check if data is FormData (contains files)
+    if (data instanceof FormData) {
+      return api.post('/customer/submit-claim', data, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+    }
+    // Otherwise send as JSON
+    return api.post('/customer/submit-claim', data);
+  },
+  
   submitQuoteRequest: (data) => 
     api.post('/customer/quote-request', data),
   
@@ -135,8 +152,24 @@ export const underwriterAPI = {
 
 // Adjuster API calls
 export const adjusterAPI = {
+  getAllClaims: async () => {
+    const response = await api.get('/adjuster/claims');
+    return response.data;
+  },
+  
   getClaims: () => 
     api.get('/adjuster/claims'),
+  
+  updateClaimStatus: (claimId, data) => {
+    // Check if data is FormData (contains files)
+    if (data instanceof FormData) {
+      return api.post(`/adjuster/claim/${claimId}/update-status`, data, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+    }
+    // Otherwise send as JSON
+    return api.post(`/adjuster/claim/${claimId}/update-status`, data);
+  },
   
   assignClaim: (claimId) => 
     api.post(`/adjuster/claim/${claimId}/assign`),

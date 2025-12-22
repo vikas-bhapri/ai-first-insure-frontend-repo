@@ -13,7 +13,7 @@ const UnderwriterDashboard = () => {
   });
 
   return (
-    <Container className="mt-4 mb-5">
+    <Container fluid className="mt-4 mb-5">
       {/* Welcome Header */}
       <div className="mb-4 p-4 rounded shadow-sm" style={{ 
         background: 'linear-gradient(135deg, rgba(99,102,241,0.15) 0%, rgba(139,92,246,0.15) 100%)',
