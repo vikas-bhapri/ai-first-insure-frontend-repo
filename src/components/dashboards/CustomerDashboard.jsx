@@ -11,6 +11,8 @@ const CustomerDashboard = () => {
   const navigate = useNavigate();
   const [userInfo] = useState(() => JSON.parse(localStorage.getItem('user_info') || '{}'));
   const [quotes, setQuotes] = useState([]);
+  const [claims, setClaims] = useState([]);
+  const [policies, setPolicies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedQuote, setSelectedQuote] = useState(null);
@@ -23,9 +25,11 @@ const CustomerDashboard = () => {
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [selectedRow, setSelectedRow] = useState(null);
 
-  // Fetch quotes on component mount
+  // Fetch data on component mount
   useEffect(() => {
     fetchQuotes();
+    fetchClaims();
+    fetchPolicies();
   }, []);
 
   const fetchQuotes = async () => {
@@ -46,6 +50,34 @@ const CustomerDashboard = () => {
       setError(err.response?.data?.error || 'Failed to load quotes');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchClaims = async () => {
+    try {
+      const response = await customerAPI.getClaims();
+      console.log('[INFO] Claims API Response:', response.data);
+      if (response.data.claims) {
+        setClaims(response.data.claims);
+        console.log(`[INFO] Loaded ${response.data.claims.length} claims`);
+      }
+    } catch (err) {
+      console.error('Error fetching claims:', err);
+      // Don't show error for claims, just log it
+    }
+  };
+
+  const fetchPolicies = async () => {
+    try {
+      const response = await customerAPI.getPolicies();
+      console.log('[INFO] Policies API Response:', response.data);
+      if (response.data.policies) {
+        setPolicies(response.data.policies);
+        console.log(`[INFO] Loaded ${response.data.policies.length} policies`);
+      }
+    } catch (err) {
+      console.error('Error fetching policies:', err);
+      // Don't show error for policies, just log it
     }
   };
 
@@ -120,8 +152,9 @@ const CustomerDashboard = () => {
       });
       
       if (response.data.success) {
-        // Refresh quotes to get updated status
+        // Refresh all data to get updated status
         await fetchQuotes();
+        await fetchPolicies();
         setShowPaymentModal(false);
         setQuoteForPayment(null);
         setError(null);
@@ -159,7 +192,7 @@ const CustomerDashboard = () => {
   };
 
   const formatCurrency = (amount) => {
-    if (!amount) return 'N/A';
+    if (amount === null || amount === undefined) return 'N/A';
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: 'USD'
@@ -167,31 +200,23 @@ const CustomerDashboard = () => {
   };
 
   return (
-    <Container fluid style={{ paddingLeft: '5px', paddingRight: '5px', paddingTop: '20px', paddingBottom: '20px' }}>
+    <Container fluid className="px-1 py-4">
       {/* Welcome Header with EY Theme */}
-      <div className="mb-4 p-3 rounded shadow-sm" style={{ 
-        background: 'linear-gradient(135deg, rgba(255,230,0,0.15) 0%, rgba(99,102,241,0.15) 100%)',
-        border: '2px solid rgba(255,230,0,0.4)'
-      }}>
+      <div className="mb-4 p-3 rounded shadow-sm page-header">
         <Row className="align-items-center">
           <Col>
-            <h2 className="mb-1 fw-bold" style={{ color: 'var(--ey-dark, #2E2E38)' }}>
+            <h2 className="mb-1 page-title">
               Welcome back, {userInfo.first_name || 'Customer'}!
             </h2>
             <p className="text-muted mb-0 d-flex align-items-center">
-              <img src={sparkleIcon} alt="AI" style={{ width: '20px', height: '20px', marginRight: '10px' }} />
+              <img src={sparkleIcon} alt="AI" className="icon-sm me-2" />
               <span>AI-powered insurance at your fingertips</span>
             </p>
           </Col>
           <Col xs="auto">
             <Button 
               size="lg" 
-              className="fw-bold px-4 shadow-sm" 
-              style={{ 
-                backgroundColor: 'var(--ey-yellow, #FFE600)', 
-                color: 'var(--ey-dark, #2E2E38)',
-                border: 'none'
-              }}
+              className="px-4 shadow-sm btn-ey-yellow"
               onClick={() => navigate('/customer/get-quote')}
             >
               ✨ Get New Quote
@@ -203,30 +228,20 @@ const CustomerDashboard = () => {
       {/* Quick Stats */}
       <Row className="mb-3 g-3">
         <Col md={4}>
-          <Card className="shadow-sm border-0 h-100" style={{ 
-            background: 'linear-gradient(145deg, #FFFFFF 0%, #F8F9FF 100%)',
-            borderLeft: '5px solid var(--ey-purple, #6366F1)'
-          }}>
+          <Card className="shadow-sm border-0 h-100 stat-card-purple">
             <Card.Body className="p-3">
               <div className="d-flex justify-content-between align-items-start">
                 <div>
-                  <h6 className="text-muted mb-2 text-uppercase" style={{ fontSize: '0.75rem', letterSpacing: '0.5px' }}>
+                  <h6 className="text-muted mb-2 text-uppercase stat-label">
                     Quote Requests
                   </h6>
-                  <h1 className="mb-0 fw-bold" style={{ color: 'var(--ey-purple, #6366F1)', fontSize: '2.5rem' }}>
+                  <h1 className="mb-0 stat-value-purple">
                     {loading ? '...' : quotes.length}
                   </h1>
-                  <p className="text-muted mb-0 mt-2" style={{ fontSize: '0.875rem' }}>Total submitted</p>
+                  <p className="text-muted mb-0 mt-2 text-sm-custom">Total submitted</p>
                 </div>
-                <div className="rounded-circle p-2" style={{ 
-                  background: 'linear-gradient(135deg, rgba(99,102,241,0.15) 0%, rgba(139,92,246,0.15) 100%)',
-                  width: '50px',
-                  height: '50px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}>
-                  <span style={{ fontSize: '28px' }}>📋</span>
+                <div className="icon-circle icon-circle-purple">
+                  <span className="icon-emoji">📋</span>
                 </div>
               </div>
             </Card.Body>
@@ -234,28 +249,20 @@ const CustomerDashboard = () => {
         </Col>
 
         <Col md={4}>
-          <Card className="shadow-sm border-0 h-100" style={{ 
-            background: 'linear-gradient(145deg, #FFFFFF 0%, #FFFEF8 100%)',
-            borderLeft: '5px solid var(--ey-yellow, #FFE600)'
-          }}>
+          <Card className="shadow-sm border-0 h-100 stat-card-yellow">
             <Card.Body className="p-3">
               <div className="d-flex justify-content-between align-items-start">
                 <div>
-                  <h6 className="text-muted mb-2 text-uppercase" style={{ fontSize: '0.75rem', letterSpacing: '0.5px' }}>
+                  <h6 className="text-muted mb-2 text-uppercase stat-label">
                     Open Claims
                   </h6>
-                  <h1 className="mb-0 fw-bold" style={{ color: 'var(--ey-dark, #2E2E38)', fontSize: '2.5rem' }}>0</h1>
-                  <p className="text-muted mb-0 mt-2" style={{ fontSize: '0.875rem' }}>All up to date</p>
+                  <h1 className="mb-0 stat-value-yellow">
+                    {loading ? '...' : claims.filter(c => c.status !== 'Settled' && c.status !== 'Closed').length}
+                  </h1>
+                  <p className="text-muted mb-0 mt-2 text-sm-custom">All up to date</p>
                 </div>
-                <div className="rounded-circle p-2" style={{ 
-                  background: 'linear-gradient(135deg, rgba(255,230,0,0.3) 0%, rgba(234,179,8,0.2) 100%)',
-                  width: '50px',
-                  height: '50px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}>
-                  <span style={{ fontSize: '28px' }}>📝</span>
+                <div className="icon-circle icon-circle-yellow">
+                  <span className="icon-emoji">📝</span>
                 </div>
               </div>
             </Card.Body>
@@ -263,28 +270,20 @@ const CustomerDashboard = () => {
         </Col>
 
         <Col md={4}>
-          <Card className="shadow-sm border-0 h-100" style={{ 
-            background: 'linear-gradient(145deg, #FFFFFF 0%, #F0FFF4 100%)',
-            borderLeft: '5px solid #10B981'
-          }}>
+          <Card className="shadow-sm border-0 h-100 stat-card-success">
             <Card.Body className="p-3">
               <div className="d-flex justify-content-between align-items-start">
                 <div>
-                  <h6 className="text-muted mb-2 text-uppercase" style={{ fontSize: '0.75rem', letterSpacing: '0.5px' }}>
+                  <h6 className="text-muted mb-2 text-uppercase stat-label">
                     Total Coverage
                   </h6>
-                  <h1 className="mb-0 fw-bold" style={{ color: '#10B981', fontSize: '2.5rem' }}>$0</h1>
-                  <p className="text-muted mb-0 mt-2" style={{ fontSize: '0.875rem' }}>Protected value</p>
+                  <h1 className="mb-0 stat-value-success">
+                    {loading ? '...' : formatCurrency(policies.reduce((sum, p) => sum + (p.coverage_amount || 0), 0))}
+                  </h1>
+                  <p className="text-muted mb-0 mt-2 text-sm-custom">Protected value</p>
                 </div>
-                <div className="rounded-circle p-2" style={{ 
-                  background: 'linear-gradient(135deg, rgba(16,185,129,0.15) 0%, rgba(5,150,105,0.15) 100%)',
-                  width: '50px',
-                  height: '50px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}>
-                  <span style={{ fontSize: '28px' }}>💰</span>
+                <div className="icon-circle icon-circle-success">
+                  <span className="icon-emoji">💰</span>
                 </div>
               </div>
             </Card.Body>
@@ -292,177 +291,50 @@ const CustomerDashboard = () => {
         </Col>
       </Row>
 
-      {/* Quotes Table */}
-      <Row className="mb-3">
-        <Col>
-          <Card className="shadow-sm border-0" style={{ background: 'linear-gradient(145deg, #FFFFFF 0%, #F9FAFB 100%)' }}>
-            <Card.Body className="p-3">
-              <div className="d-flex justify-content-between align-items-center mb-4">
-                <h4 className="mb-0 fw-bold">My Quote Requests</h4>
-                <Button 
-                  size="sm" 
-                  onClick={fetchQuotes}
-                  variant="outline-secondary"
-                  disabled={loading}
-                >
-                  {loading ? <Spinner animation="border" size="sm" /> : '🔄 Refresh'}
-                </Button>
-              </div>
 
-              {error && (
-                <Alert variant="danger" dismissible onClose={() => setError(null)}>
-                  {error}
-                </Alert>
-              )}
-
-              {/* Action Buttons */}
-              {quotes.length > 0 && (
-                <div className="mb-3 d-flex gap-2">
-                  <Button 
-                    size="sm" 
-                    variant="outline-primary"
-                    onClick={handleViewQuote}
-                    disabled={!selectedRow}
-                    style={{ minWidth: '100px' }}
-                  >
-                    👁️ View Details
-                  </Button>
-                  <Button 
-                    size="sm" 
-                    variant="outline-success"
-                    onClick={handlePaymentClick}
-                    disabled={!selectedRow || selectedRow?.status !== 'Quoted'}
-                    style={{ minWidth: '120px' }}
-                  >
-                    💳 Pay Now
-                  </Button>
-                  <Button 
-                    size="sm" 
-                    variant="outline-danger"
-                    onClick={handleDeleteClick}
-                    disabled={!selectedRow || selectedRow?.status === 'Approved' || selectedRow?.status === 'Bound' || selectedRow?.status === 'Quoted'}
-                    title={selectedRow?.status === 'Approved' || selectedRow?.status === 'Bound' || selectedRow?.status === 'Quoted' ? 'Cannot delete approved/bound/quoted requests' : 'Delete quote'}
-                    style={{ minWidth: '100px' }}
-                  >
-                    🗑️ Delete
-                  </Button>
-                </div>
-              )}
-
-              {loading ? (
-                <div className="text-center py-5">
-                  <Spinner animation="border" variant="primary" />
-                  <p className="mt-3 text-muted">Loading your quotes...</p>
-                </div>
-              ) : quotes.length === 0 ? (
-                <div className="text-center py-5">
-                  <span style={{ fontSize: '64px' }}>📄</span>
-                  <h5 className="mt-3 text-muted">No quote requests yet</h5>
-                  <p className="text-muted">Click "Get New Quote" to submit your first request</p>
-                  <Button 
-                    className="mt-3"
-                    style={{ 
-                      backgroundColor: 'var(--ey-yellow, #FFE600)', 
-                      color: 'var(--ey-dark, #2E2E38)',
-                      border: 'none'
-                    }}
-                    onClick={() => navigate('/customer/get-quote')}
-                  >
-                    ✨ Get Your First Quote
-                  </Button>
-                </div>
-              ) : (
-                <div className="table-responsive">
-                  <Table hover className="align-middle">
-                    <thead style={{ backgroundColor: 'rgba(99,102,241,0.08)' }}>
-                      <tr>
-                        <th style={{ width: '50px' }}></th>
-                        <th>Quote #</th>
-                        <th>Business Line</th>
-                        <th>Coverage Type</th>
-                        <th>Requested Date</th>
-                        <th>Effective From</th>
-                        <th>Status</th>
-                        <th>Premium</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {quotes.map((quote) => (
-                        <tr 
-                          key={quote.quote_id}
-                          onClick={() => setSelectedRow(quote)}
-                          style={{ 
-                            cursor: 'pointer',
-                            backgroundColor: selectedRow?.quote_id === quote.quote_id ? 'rgba(99,102,241,0.15)' : 'transparent',
-                            borderLeft: selectedRow?.quote_id === quote.quote_id ? '4px solid var(--ey-purple, #6366F1)' : '4px solid transparent',
-                            transition: 'all 0.2s ease'
-                          }}
-                        >
-                          <td className="text-center">
-                            <div style={{
-                              width: '20px',
-                              height: '20px',
-                              borderRadius: '50%',
-                              border: '2px solid var(--ey-purple, #6366F1)',
-                              backgroundColor: selectedRow?.quote_id === quote.quote_id ? 'var(--ey-purple, #6366F1)' : 'transparent',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              transition: 'all 0.2s ease'
-                            }}>
-                              {selectedRow?.quote_id === quote.quote_id && (
-                                <span style={{ color: 'white', fontSize: '12px', fontWeight: 'bold' }}>✓</span>
-                              )}
-                            </div>
-                          </td>
-                          <td className="fw-bold" style={{ color: 'var(--ey-purple, #6366F1)' }}>
-                            {quote.quote_number || `Q-${quote.quote_id}`}
-                          </td>
-                          <td>{quote.line_of_business}</td>
-                          <td>{quote.coverage_type}</td>
-                          <td>{formatDate(quote.request_date)}</td>
-                          <td>{formatDate(quote.effective_from)}</td>
-                          <td>{getStatusBadge(quote.status)}</td>
-                          <td className="fw-semibold">
-                            {quote.quoted_premium ? formatCurrency(quote.quoted_premium) : 'Pending'}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </Table>
-                </div>
-              )}
-            </Card.Body>
-          </Card>
-        </Col>
-      </Row>
 
       {/* Quick Actions Section */}
       <Row className="mb-4">
-        <Col md={6}>
-          <Card className="shadow-sm border-0" style={{ 
-            background: 'linear-gradient(145deg, #FFFFFF 0%, #FFF8E1 100%)',
-            borderLeft: '5px solid #F59E0B',
-            height: '100%'
-          }}>
+        <Col md={4}>
+          <Card className="shadow-sm border-0 stat-card-purple h-100-percent">
             <Card.Body className="p-4 d-flex flex-column justify-content-between">
               <div>
-                <h4 className="mb-2 fw-bold" style={{ color: '#F59E0B' }}>
+                <h4 className="mb-2 action-card-title-purple">
+                  💼 View My Quotes
+                </h4>
+                <p className="action-card-description mb-3">
+                  Review all your quote requests, check status, and proceed with payment for approved quotes.
+                </p>
+              </div>
+              <div className="text-end">
+                <Button 
+                  size="lg" 
+                  className="px-4 shadow-sm"
+                  variant="primary"
+                  onClick={() => navigate('/customer/quotes')}
+                >
+                  👁️ View Quotes
+                </Button>
+              </div>
+            </Card.Body>
+          </Card>
+        </Col>
+        <Col md={4}>
+          <Card className="shadow-sm border-0 stat-card-warning h-100-percent">
+            <Card.Body className="p-4 d-flex flex-column justify-content-between">
+              <div>
+                <h4 className="mb-2 action-card-title-warning">
                   📋 File a New Claim
                 </h4>
-                <p className="text-muted mb-3">
+                <p className="action-card-description mb-3">
                   Submit a First Notice of Loss (FNOL). Our AI-powered system helps expedite the claims process.
                 </p>
               </div>
               <div className="text-end">
                 <Button 
                   size="lg" 
-                  className="fw-bold px-4 shadow-sm"
-                  style={{ 
-                    backgroundColor: '#F59E0B',
-                    color: 'white',
-                    border: 'none'
-                  }}
+                  className="px-4 shadow-sm"
+                  variant="warning"
                   onClick={() => navigate('/customer/file-claim')}
                 >
                   📝 File New Claim
@@ -471,30 +343,22 @@ const CustomerDashboard = () => {
             </Card.Body>
           </Card>
         </Col>
-        <Col md={6}>
-          <Card className="shadow-sm border-0" style={{ 
-            background: 'linear-gradient(145deg, #FFFFFF 0%, #E8F4FD 100%)',
-            borderLeft: '5px solid #2E6FF3',
-            height: '100%'
-          }}>
+        <Col md={4}>
+          <Card className="shadow-sm border-0 stat-card-primary h-100-percent">
             <Card.Body className="p-4 d-flex flex-column justify-content-between">
               <div>
-                <h4 className="mb-2 fw-bold" style={{ color: '#2E6FF3' }}>
+                <h4 className="mb-2 action-card-title-primary">
                   📊 View My Claims
                 </h4>
-                <p className="text-muted mb-3">
+                <p className="action-card-description mb-3">
                   Track all your submitted claims, check status updates, and view settlement details.
                 </p>
               </div>
               <div className="text-end">
                 <Button 
                   size="lg" 
-                  className="fw-bold px-4 shadow-sm"
-                  style={{ 
-                    backgroundColor: '#2E6FF3',
-                    color: 'white',
-                    border: 'none'
-                  }}
+                  className="px-4 shadow-sm"
+                  variant="primary"
                   onClick={() => navigate('/customer/claims')}
                 >
                   👁️ View Claims
@@ -505,9 +369,37 @@ const CustomerDashboard = () => {
         </Col>
       </Row>
 
+      {/* Policy Documents Section */}
+      <Row className="mb-3">
+        <Col>
+          <Card className="shadow-sm border-0 stat-card-success h-100-percent">
+            <Card.Body className="p-4 d-flex flex-column justify-content-between">
+              <div>
+                <h4 className="mb-2 action-card-title-success">
+                  📄 My Policy Documents
+                </h4>
+                <p className="action-card-description mb-3">
+                  View and download your policy documents, including policy certificates and related files.
+                </p>
+              </div>
+              <div className="text-end">
+                <Button 
+                  size="lg" 
+                  className="px-4 shadow-sm"
+                  variant="success"
+                  onClick={() => navigate('/customer/policies')}
+                >
+                  📄 View Policies
+                </Button>
+              </div>
+            </Card.Body>
+          </Card>
+        </Col>
+      </Row>
+
       {/* Quote Details Modal */}
       <Modal show={showModal} onHide={handleCloseModal} size="lg" centered>
-        <Modal.Header closeButton style={{ backgroundColor: 'rgba(99,102,241,0.08)' }}>
+        <Modal.Header closeButton className="bg-light-purple">
           <Modal.Title className="fw-bold">
             Quote Details - {selectedQuote?.quote_number || `Q-${selectedQuote?.quote_id}`}
           </Modal.Title>
@@ -517,7 +409,7 @@ const CustomerDashboard = () => {
             <Container>
               <Row className="mb-4">
                 <Col>
-                  <div className="p-3 rounded" style={{ backgroundColor: 'rgba(255,230,0,0.1)', border: '1px solid rgba(255,230,0,0.3)' }}>
+                  <div className="p-3 rounded ai-box-warning">
                     <div className="d-flex justify-content-between align-items-center">
                       <div>
                         <small className="text-muted">Status</small>
@@ -525,7 +417,7 @@ const CustomerDashboard = () => {
                       </div>
                       <div className="text-end">
                         <small className="text-muted">Quote Number</small>
-                        <div className="fw-bold mt-1" style={{ color: 'var(--ey-purple, #6366F1)' }}>
+                        <div className="fw-bold mt-1 text-purple">
                           {selectedQuote.quote_number || `Q-${selectedQuote.quote_id}`}
                         </div>
                       </div>
@@ -538,7 +430,7 @@ const CustomerDashboard = () => {
                 <Col md={6}>
                   <Card className="border-0 shadow-sm h-100">
                     <Card.Body>
-                      <h6 className="fw-bold mb-3" style={{ color: 'var(--ey-purple, #6366F1)' }}>
+                      <h6 className="fw-bold mb-3 text-purple">
                         📋 Policy Information
                       </h6>
                       <table className="table table-sm table-borderless">
@@ -568,14 +460,14 @@ const CustomerDashboard = () => {
                 <Col md={6}>
                   <Card className="border-0 shadow-sm h-100">
                     <Card.Body>
-                      <h6 className="fw-bold mb-3" style={{ color: 'var(--ey-purple, #6366F1)' }}>
+                      <h6 className="fw-bold mb-3 text-purple">
                         💰 Coverage Details
                       </h6>
                       <table className="table table-sm table-borderless">
                         <tbody>
                           <tr>
                             <td className="text-muted">Quoted Premium:</td>
-                            <td className="fw-bold" style={{ color: '#10B981' }}>
+                            <td className="fw-bold text-success">
                               {selectedQuote.quoted_premium ? formatCurrency(selectedQuote.quoted_premium) : 'Pending'}
                             </td>
                           </tr>
@@ -600,13 +492,13 @@ const CustomerDashboard = () => {
                 <Col md={12}>
                   <Card className="border-0 shadow-sm">
                     <Card.Body>
-                      <h6 className="fw-bold mb-3" style={{ color: 'var(--ey-purple, #6366F1)' }}>
+                      <h6 className="fw-bold mb-3 text-purple">
                         👤 Customer Information
                       </h6>
                       <table className="table table-sm table-borderless">
                         <tbody>
                           <tr>
-                            <td className="text-muted" style={{ width: '200px' }}>Name:</td>
+                            <td className="text-muted table-cell-200">Name:</td>
                             <td className="fw-semibold">{selectedQuote.customer_name || 'N/A'}</td>
                           </tr>
                           <tr>
@@ -628,7 +520,7 @@ const CustomerDashboard = () => {
                   <Col md={12}>
                     <Card className="border-0 shadow-sm">
                       <Card.Body>
-                        <h6 className="fw-bold mb-3" style={{ color: 'var(--ey-purple, #6366F1)' }}>
+                        <h6 className="fw-bold mb-3 text-purple">
                           🚗 Auto Insurance Details
                         </h6>
                         <Row>
@@ -697,7 +589,7 @@ const CustomerDashboard = () => {
                   <Col md={12}>
                     <Card className="border-0 shadow-sm">
                       <Card.Body>
-                        <h6 className="fw-bold mb-3" style={{ color: 'var(--ey-purple, #6366F1)' }}>
+                        <h6 className="fw-bold mb-3 text-purple">
                           🏥 Health Insurance Details
                         </h6>
                         <Row>
@@ -763,7 +655,7 @@ const CustomerDashboard = () => {
                   <Col md={12}>
                     <Card className="border-0 shadow-sm">
                       <Card.Body>
-                        <h6 className="fw-bold mb-3" style={{ color: 'var(--ey-purple, #6366F1)' }}>
+                        <h6 className="fw-bold mb-3 text-purple">
                           📝 Additional Notes
                         </h6>
                         <p className="mb-0 text-muted">{selectedQuote.additional_notes}</p>
@@ -780,13 +672,7 @@ const CustomerDashboard = () => {
             Close
           </Button>
           {selectedQuote?.status === 'Quoted' && (
-            <Button 
-              style={{ 
-                backgroundColor: 'var(--ey-yellow, #FFE600)', 
-                color: 'var(--ey-dark, #2E2E38)',
-                border: 'none'
-              }}
-            >
+            <Button className="btn-ey-yellow">
               ✅ Accept Quote
             </Button>
           )}
@@ -795,7 +681,7 @@ const CustomerDashboard = () => {
 
       {/* Delete Confirmation Modal */}
       <Modal show={showDeleteModal} onHide={handleCloseDeleteModal} centered>
-        <Modal.Header closeButton style={{ backgroundColor: 'rgba(220,38,38,0.08)' }}>
+        <Modal.Header closeButton className="bg-light-danger">
           <Modal.Title className="fw-bold text-danger">
             🗑️ Delete Quote Request
           </Modal.Title>
@@ -806,7 +692,7 @@ const CustomerDashboard = () => {
               <p className="mb-3">
                 Are you sure you want to delete this quote request? This action cannot be undone.
               </p>
-              <div className="p-3 rounded" style={{ backgroundColor: 'rgba(220,38,38,0.05)', border: '1px solid rgba(220,38,38,0.2)' }}>
+              <div className="p-3 rounded ai-box-danger">
                 <div className="mb-2">
                   <strong>Quote Number:</strong> {quoteToDelete.quote_number || `Q-${quoteToDelete.quote_id}`}
                 </div>
@@ -846,15 +732,15 @@ const CustomerDashboard = () => {
 
       {/* Payment Modal */}
       <Modal show={showPaymentModal} onHide={handleClosePaymentModal} centered>
-        <Modal.Header closeButton style={{ backgroundColor: 'rgba(16,185,129,0.08)' }}>
-          <Modal.Title className="fw-bold" style={{ color: '#10B981' }}>
+        <Modal.Header closeButton className="bg-light-success">
+          <Modal.Title className="fw-bold text-success">
             💳 Make Payment
           </Modal.Title>
         </Modal.Header>
         <Modal.Body>
           {quoteForPayment && (
             <div>
-              <div className="p-3 rounded mb-3" style={{ backgroundColor: 'rgba(16,185,129,0.05)', border: '1px solid rgba(16,185,129,0.2)' }}>
+              <div className="p-3 rounded mb-3 ai-box-success">
                 <h6 className="fw-bold mb-3">Payment Summary</h6>
                 <div className="mb-2">
                   <strong>Quote Number:</strong> {quoteForPayment.quote_number || `Q-${quoteForPayment.quote_id}`}
@@ -871,7 +757,7 @@ const CustomerDashboard = () => {
                 <hr />
                 <div className="d-flex justify-content-between align-items-center">
                   <h5 className="mb-0">Total Amount:</h5>
-                  <h4 className="mb-0 fw-bold" style={{ color: '#10B981' }}>
+                  <h4 className="mb-0 fw-bold text-success">
                     {formatCurrency(quoteForPayment.quoted_premium)}
                   </h4>
                 </div>
@@ -887,11 +773,7 @@ const CustomerDashboard = () => {
             Cancel
           </Button>
           <Button 
-            style={{ 
-              backgroundColor: 'var(--ey-yellow, #FFE600)', 
-              color: 'var(--ey-dark, #2E2E38)',
-              border: 'none'
-            }}
+            className="btn-ey-yellow"
             onClick={handleConfirmPayment}
             disabled={isProcessingPayment}
           >

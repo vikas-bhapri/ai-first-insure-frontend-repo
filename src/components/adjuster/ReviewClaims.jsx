@@ -26,6 +26,9 @@ const ReviewClaims = () => {
     adjuster_notes: ''
   });
   const [uploadedFiles, setUploadedFiles] = useState([]);
+  const [showFraudModal, setShowFraudModal] = useState(false);
+  const [fraudAnalysis, setFraudAnalysis] = useState(null);
+  const [analyzingFraud, setAnalyzingFraud] = useState(false);
 
   useEffect(() => {
     fetchClaims();
@@ -52,7 +55,7 @@ const ReviewClaims = () => {
         return;
       }
       
-      if (userRole !== 'adjuster') {
+      if (userRole !== 'adjuster' && userRole !== 'admin') {
         setError('Access denied. Adjuster role required.');
         setLoading(false);
         return;
@@ -185,6 +188,57 @@ const ReviewClaims = () => {
     setUploadedFiles(prev => prev.filter((_, i) => i !== index));
   };
 
+  const handleFraudAnalysis = async () => {
+    if (!selectedRow) return;
+    
+    try {
+      setAnalyzingFraud(true);
+      setFraudAnalysis(null);
+      
+      console.log('🔍 Starting fraud analysis for claim:', selectedRow.claim_id);
+      
+      const response = await adjusterAPI.analyzeFraud(selectedRow.claim_id);
+      
+      console.log('✅ Fraud analysis response:', response);
+      
+      // Access response.data since axios wraps the response
+      if (response.data && response.data.success) {
+        setFraudAnalysis(response.data.analysis);
+        setShowFraudModal(true);
+      } else {
+        alert(`Fraud analysis failed: ${response.data?.error || 'Unknown error'}`);
+      }
+    } catch (err) {
+      console.error('❌ Error analyzing fraud:', err);
+      alert(`Failed to analyze claim: ${err.response?.data?.error || err.message}`);
+    } finally {
+      setAnalyzingFraud(false);
+    }
+  };
+
+  const handleCloseFraudModal = () => {
+    setShowFraudModal(false);
+    setFraudAnalysis(null);
+  };
+
+  const getRiskColor = (score) => {
+    if (score >= 80) return '#DC2626'; // Critical - Red
+    if (score >= 60) return '#EA580C'; // High - Orange
+    if (score >= 30) return '#F59E0B'; // Medium - Yellow
+    return '#10B981'; // Low - Green
+  };
+
+  const getRiskBadge = (level) => {
+    const levelMap = {
+      'Critical': { bg: 'danger', icon: '🚨' },
+      'High': { bg: 'warning', icon: '⚠️' },
+      'Medium': { bg: 'info', icon: '📊' },
+      'Low': { bg: 'success', icon: '✅' }
+    };
+    const info = levelMap[level] || { bg: 'secondary', icon: '❓' };
+    return <Badge bg={info.bg} className="px-3 py-2">{info.icon} {level}</Badge>;
+  };
+
   const handleSubmitReview = async () => {
     try {
       if (!selectedClaim) return;
@@ -218,28 +272,25 @@ const ReviewClaims = () => {
   const pendingClaims = claims.filter(c => c.status === 'Submitted' || c.status === 'Under Review').length;
   const approvedClaims = claims.filter(c => c.status === 'Approved').length;
   const totalSettled = claims
-    .filter(c => c.status === 'Settled')
-    .reduce((sum, c) => sum + (parseFloat(c.settlement_amount) || 0), 0);
+    .filter(c => c.status === 'Approved' || c.status === 'Settled')
+    .reduce((sum, c) => sum + (parseFloat(c.approved_amount) || parseFloat(c.settlement_amount) || 0), 0);
 
   return (
     <Container fluid className="mt-4 mb-5">
       {/* Header with Breadcrumb */}
       <Breadcrumb className="mb-3">
-        <Breadcrumb.Item onClick={() => navigate('/dashboard/adjuster')} style={{ cursor: 'pointer' }}>
+        <Breadcrumb.Item onClick={() => navigate('/dashboard/adjuster')} className="breadcrumb-clickable">
           Dashboard
         </Breadcrumb.Item>
         <Breadcrumb.Item active>Review Claims</Breadcrumb.Item>
       </Breadcrumb>
 
-      <div className="mb-4 p-4 rounded shadow-sm" style={{ 
-        background: 'linear-gradient(135deg, rgba(59,130,246,0.15) 0%, rgba(16,185,129,0.15) 100%)',
-        border: '2px solid rgba(59,130,246,0.4)'
-      }}>
-        <h2 className="mb-1 fw-bold" style={{ color: 'var(--ey-dark, #2E2E38)' }}>
+      <div className="mb-4 p-4 rounded shadow-sm bg-gradient-blue-green">
+        <h2 className="mb-1 fw-bold text-ey-dark">
           📋 Claims Review
         </h2>
         <p className="text-muted mb-0 d-flex align-items-center">
-          <img src={sparkleIcon} alt="AI" style={{ width: '20px', height: '20px', marginRight: '10px' }} />
+          <img src={sparkleIcon} alt="AI" className="icon-sm me-2" />
           <span>Review and process submitted claims with AI assistance</span>
         </p>
       </div>
@@ -247,53 +298,41 @@ const ReviewClaims = () => {
       {/* Summary Cards */}
       <Row className="mb-4 g-4">
         <Col md={3}>
-          <Card className="shadow-sm border-0 h-100" style={{ 
-            background: 'linear-gradient(145deg, #FFFFFF 0%, #EBF4FF 100%)',
-            borderLeft: '5px solid #2E6FF3'
-          }}>
+          <Card className="shadow-sm border-0 h-100 detail-card-blue">
             <Card.Body className="p-3">
-              <h6 className="text-muted mb-2 text-uppercase" style={{ fontSize: '0.7rem' }}>Total Claims</h6>
-              <h3 className="mb-0 fw-bold" style={{ color: '#2E6FF3' }}>{totalClaims}</h3>
+              <h6 className="text-muted mb-2 text-uppercase stat-label-sm">Total Claims</h6>
+              <h3 className="mb-0 fw-bold text-blue">{totalClaims}</h3>
             </Card.Body>
           </Card>
         </Col>
         <Col md={3}>
-          <Card className="shadow-sm border-0 h-100" style={{ 
-            background: 'linear-gradient(145deg, #FFFFFF 0%, #FFF8E1 100%)',
-            borderLeft: '5px solid #F59E0B'
-          }}>
+          <Card className="shadow-sm border-0 h-100 detail-card-warning">
             <Card.Body className="p-3">
-              <h6 className="text-muted mb-2 text-uppercase" style={{ fontSize: '0.7rem' }}>Pending Review</h6>
-              <h3 className="mb-0 fw-bold" style={{ color: '#F59E0B' }}>{pendingClaims}</h3>
+              <h6 className="text-muted mb-2 text-uppercase stat-label-sm">Pending Review</h6>
+              <h3 className="mb-0 fw-bold text-warning-color">{pendingClaims}</h3>
             </Card.Body>
           </Card>
         </Col>
         <Col md={3}>
-          <Card className="shadow-sm border-0 h-100" style={{ 
-            background: 'linear-gradient(145deg, #FFFFFF 0%, #F0FFF4 100%)',
-            borderLeft: '5px solid #10B981'
-          }}>
+          <Card className="shadow-sm border-0 h-100 detail-card-success">
             <Card.Body className="p-3">
-              <h6 className="text-muted mb-2 text-uppercase" style={{ fontSize: '0.7rem' }}>Approved</h6>
-              <h3 className="mb-0 fw-bold" style={{ color: '#10B981' }}>{approvedClaims}</h3>
+              <h6 className="text-muted mb-2 text-uppercase stat-label-sm">Approved</h6>
+              <h3 className="mb-0 fw-bold text-success-color">{approvedClaims}</h3>
             </Card.Body>
           </Card>
         </Col>
         <Col md={3}>
-          <Card className="shadow-sm border-0 h-100" style={{ 
-            background: 'linear-gradient(145deg, #FFFFFF 0%, #F0FDF4 100%)',
-            borderLeft: '5px solid #059669'
-          }}>
+          <Card className="shadow-sm border-0 h-100 detail-card-green">
             <Card.Body className="p-3">
-              <h6 className="text-muted mb-2 text-uppercase" style={{ fontSize: '0.7rem' }}>Total Settled</h6>
-              <h3 className="mb-0 fw-bold" style={{ color: '#059669' }}>{formatCurrency(totalSettled)}</h3>
+              <h6 className="text-muted mb-2 text-uppercase stat-label-sm">Total Settled</h6>
+              <h3 className="mb-0 fw-bold text-green">{formatCurrency(totalSettled)}</h3>
             </Card.Body>
           </Card>
         </Col>
       </Row>
 
       {/* Command Bar */}
-      <Card className="shadow-sm border-0 mb-3" style={{ background: 'linear-gradient(145deg, #FFFFFF 0%, #F9FAFB 100%)' }}>
+      <Card className="shadow-sm border-0 mb-3 bg-gradient-gray">
         <Card.Body className="p-3">
           <Row className="align-items-center">
             <Col md={6}>
@@ -303,10 +342,7 @@ const ReviewClaims = () => {
                   size="sm"
                   disabled={!selectedRow}
                   onClick={handleViewDetails}
-                  style={{ 
-                    background: selectedRow ? 'linear-gradient(145deg, #2E6FF3 0%, #1E40AF 100%)' : '#6B7280',
-                    border: 'none'
-                  }}
+                  className={selectedRow ? 'btn-gradient-blue' : 'btn-gradient-blue-disabled'}
                 >
                   👁️ View Details
                 </Button>
@@ -315,12 +351,25 @@ const ReviewClaims = () => {
                   size="sm"
                   disabled={!selectedRow}
                   onClick={handleReviewClaim}
-                  style={{ 
-                    background: selectedRow ? 'linear-gradient(145deg, #10B981 0%, #059669 100%)' : '#6B7280',
-                    border: 'none'
-                  }}
+                  className={selectedRow ? 'btn-gradient-green' : 'btn-gradient-blue-disabled'}
                 >
                   ✍️ Review/Update
+                </Button>
+                <Button 
+                  variant="warning" 
+                  size="sm"
+                  disabled={!selectedRow || analyzingFraud}
+                  onClick={handleFraudAnalysis}
+                  className={(selectedRow && !analyzingFraud) ? 'btn-gradient-warning' : 'btn-gradient-blue-disabled'}
+                >
+                  {analyzingFraud ? (
+                    <>
+                      <Spinner animation="border" size="sm" className="me-1" />
+                      Analyzing...
+                    </>
+                  ) : (
+                    <>🔍 AI Fraud Analysis</>
+                  )}
                 </Button>
                 <Button 
                   variant="outline-secondary" 
@@ -343,7 +392,7 @@ const ReviewClaims = () => {
                 <Form.Select 
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  style={{ maxWidth: '180px' }}
+                  className="select-max-w-180"
                 >
                   <option value="all">All Status</option>
                   <option value="submitted">Submitted</option>
@@ -371,11 +420,11 @@ const ReviewClaims = () => {
           <Col>
             <Card className="shadow-sm border-0">
               <Card.Body className="p-0">
-                <div style={{ overflowX: 'auto' }}>
+                <div className="overflow-x-auto">
                   <Table hover responsive className="mb-0">
-                    <thead style={{ background: 'linear-gradient(145deg, #F9FAFB 0%, #E5E7EB 100%)' }}>
+                    <thead className="table-header-light">
                       <tr>
-                        <th style={{ width: '40px' }}></th>
+                        <th className="table-col-40px"></th>
                         <th>Claim #</th>
                         <th>Policy #</th>
                         <th>Type</th>
@@ -398,10 +447,7 @@ const ReviewClaims = () => {
                           <tr 
                             key={claim.claim_id}
                             onClick={() => handleRowClick(claim)}
-                            style={{ 
-                              cursor: 'pointer',
-                              background: selectedRow?.claim_id === claim.claim_id ? 'rgba(46, 111, 243, 0.1)' : 'transparent'
-                            }}
+                            className={`table-row-clickable ${selectedRow?.claim_id === claim.claim_id ? 'table-row-selected' : ''}`}
                           >
                             <td>
                               <Form.Check 
@@ -434,59 +480,47 @@ const ReviewClaims = () => {
 
       {/* Claim Details Modal */}
       <Modal show={showDetailsModal} onHide={handleCloseDetailsModal} size="xl" centered>
-        <Modal.Header closeButton style={{ background: 'linear-gradient(145deg, #FFFFFF 0%, #F9FAFB 100%)', borderBottom: '3px solid #2E6FF3' }}>
+        <Modal.Header closeButton className="modal-header-gradient-blue">
           <Modal.Title className="fw-bold">
-            <span style={{ fontSize: '24px', marginRight: '10px' }}>📋</span>
+            <span className="icon-24px me-2">📋</span>
             {selectedClaim?.claim_number}
           </Modal.Title>
         </Modal.Header>
-        <Modal.Body style={{ maxHeight: '70vh', overflowY: 'auto' }}>
+        <Modal.Body className="modal-body-scroll">
           {selectedClaim && (
             <>
               {/* Status and Overview */}
               <Row className="mb-4">
                 <Col md={3}>
-                  <Card className="shadow-sm border-0 h-100" style={{ 
-                    background: 'linear-gradient(145deg, #FFFFFF 0%, #EBF4FF 100%)',
-                    borderLeft: '5px solid #2E6FF3'
-                  }}>
+                  <Card className="shadow-sm border-0 h-100 detail-card-blue">
                     <Card.Body className="p-3">
-                      <h6 className="text-muted mb-2 text-uppercase" style={{ fontSize: '0.7rem' }}>Policy</h6>
-                      <h5 className="mb-0 fw-bold" style={{ color: '#2E6FF3' }}>{selectedClaim.policy_number}</h5>
+                      <h6 className="text-muted mb-2 text-uppercase stat-label-sm">Policy</h6>
+                      <h5 className="mb-0 fw-bold text-blue">{selectedClaim.policy_number}</h5>
                     </Card.Body>
                   </Card>
                 </Col>
                 <Col md={3}>
-                  <Card className="shadow-sm border-0 h-100" style={{ 
-                    background: 'linear-gradient(145deg, #FFFFFF 0%, #FFF8E1 100%)',
-                    borderLeft: '5px solid #F59E0B'
-                  }}>
+                  <Card className="shadow-sm border-0 h-100 detail-card-warning">
                     <Card.Body className="p-3">
-                      <h6 className="text-muted mb-2 text-uppercase" style={{ fontSize: '0.7rem' }}>Estimated</h6>
-                      <h5 className="mb-0 fw-bold" style={{ color: '#F59E0B' }}>{formatCurrency(selectedClaim.estimated_amount)}</h5>
+                      <h6 className="text-muted mb-2 text-uppercase stat-label-sm">Estimated</h6>
+                      <h5 className="mb-0 fw-bold text-warning-color">{formatCurrency(selectedClaim.estimated_amount)}</h5>
                     </Card.Body>
                   </Card>
                 </Col>
                 <Col md={3}>
-                  <Card className="shadow-sm border-0 h-100" style={{ 
-                    background: 'linear-gradient(145deg, #FFFFFF 0%, #F0FFF4 100%)',
-                    borderLeft: '5px solid #10B981'
-                  }}>
+                  <Card className="shadow-sm border-0 h-100 detail-card-success">
                     <Card.Body className="p-3">
-                      <h6 className="text-muted mb-2 text-uppercase" style={{ fontSize: '0.7rem' }}>Approved</h6>
-                      <h5 className="mb-0 fw-bold" style={{ color: '#10B981' }}>
+                      <h6 className="text-muted mb-2 text-uppercase stat-label-sm">Approved</h6>
+                      <h5 className="mb-0 fw-bold text-success-color">
                         {selectedClaim.approved_amount ? formatCurrency(selectedClaim.approved_amount) : 'Pending'}
                       </h5>
                     </Card.Body>
                   </Card>
                 </Col>
                 <Col md={3}>
-                  <Card className="shadow-sm border-0 h-100" style={{ 
-                    background: 'linear-gradient(145deg, #FFFFFF 0%, #F0FDF4 100%)',
-                    borderLeft: '5px solid #059669'
-                  }}>
+                  <Card className="shadow-sm border-0 h-100 detail-card-green">
                     <Card.Body className="p-3">
-                      <h6 className="text-muted mb-2 text-uppercase" style={{ fontSize: '0.7rem' }}>Status</h6>
+                      <h6 className="text-muted mb-2 text-uppercase stat-label-sm">Status</h6>
                       <div>{getStatusBadge(selectedClaim.status)}</div>
                     </Card.Body>
                   </Card>
@@ -496,14 +530,14 @@ const ReviewClaims = () => {
               <Row>
                 {/* Claim Information */}
                 <Col md={8}>
-                  <Card className="shadow-sm border-0 mb-3" style={{ background: 'linear-gradient(145deg, #FFFFFF 0%, #F9FAFB 100%)' }}>
+                  <Card className="shadow-sm border-0 mb-3 bg-gradient-gray">
                     <Card.Body className="p-3">
                       <h5 className="mb-3 fw-bold">📋 Claim Information</h5>
                       
                       <Table borderless size="sm" className="mb-0">
                         <tbody>
                           <tr>
-                            <td className="text-muted" style={{ width: '40%' }}>Claim Type</td>
+                            <td className="text-muted table-col-40">Claim Type</td>
                             <td className="fw-bold">{selectedClaim.claim_type}</td>
                           </tr>
                           <tr>
@@ -533,7 +567,7 @@ const ReviewClaims = () => {
 
                   {/* Type-specific details */}
                   {(selectedClaim.vehicle_info || selectedClaim.driver_license || selectedClaim.police_report_number) && (
-                    <Card className="shadow-sm border-0 mb-3" style={{ background: 'linear-gradient(145deg, #FFFFFF 0%, #F9FAFB 100%)' }}>
+                    <Card className="shadow-sm border-0 mb-3 bg-gradient-gray">
                       <Card.Body className="p-3">
                         <h5 className="mb-3 fw-bold">🚗 Vehicle/Auto Information</h5>
                         
@@ -541,7 +575,7 @@ const ReviewClaims = () => {
                           <tbody>
                             {selectedClaim.vehicle_info && (
                               <tr>
-                                <td className="text-muted" style={{ width: '40%' }}>Vehicle Information</td>
+                                <td className="text-muted table-col-40">Vehicle Information</td>
                                 <td className="fw-bold">{selectedClaim.vehicle_info}</td>
                               </tr>
                             )}
@@ -564,7 +598,7 @@ const ReviewClaims = () => {
                   )}
 
                   {(selectedClaim.hospital_info || selectedClaim.diagnosis || selectedClaim.treatment_date) && (
-                    <Card className="shadow-sm border-0 mb-3" style={{ background: 'linear-gradient(145deg, #FFFFFF 0%, #F9FAFB 100%)' }}>
+                    <Card className="shadow-sm border-0 mb-3 bg-gradient-gray">
                       <Card.Body className="p-3">
                         <h5 className="mb-3 fw-bold">🏥 Health/Medical Information</h5>
                         
@@ -572,7 +606,7 @@ const ReviewClaims = () => {
                           <tbody>
                             {selectedClaim.hospital_info && (
                               <tr>
-                                <td className="text-muted" style={{ width: '40%' }}>Hospital/Provider</td>
+                                <td className="text-muted table-col-40">Hospital/Provider</td>
                                 <td className="fw-bold">{selectedClaim.hospital_info}</td>
                               </tr>
                             )}
@@ -595,7 +629,7 @@ const ReviewClaims = () => {
                   )}
 
                   {(selectedClaim.property_address || selectedClaim.damage_type) && (
-                    <Card className="shadow-sm border-0" style={{ background: 'linear-gradient(145deg, #FFFFFF 0%, #F9FAFB 100%)' }}>
+                    <Card className="shadow-sm border-0 bg-gradient-gray">
                       <Card.Body className="p-3">
                         <h5 className="mb-3 fw-bold">🏠 Property Information</h5>
                         
@@ -603,7 +637,7 @@ const ReviewClaims = () => {
                           <tbody>
                             {selectedClaim.property_address && (
                               <tr>
-                                <td className="text-muted" style={{ width: '40%' }}>Property Address</td>
+                                <td className="text-muted table-col-40">Property Address</td>
                                 <td className="fw-bold">{selectedClaim.property_address}</td>
                               </tr>
                             )}
@@ -623,7 +657,7 @@ const ReviewClaims = () => {
                 {/* Documents and Timeline */}
                 <Col md={4}>
                   {/* Documents Section */}
-                  <Card className="shadow-sm border-0 mb-3" style={{ background: 'linear-gradient(145deg, #FFFFFF 0%, #F9FAFB 100%)' }}>
+                  <Card className="shadow-sm border-0 mb-3 bg-gradient-gray">
                     <Card.Body className="p-3">
                       <h5 className="mb-3 fw-bold">📎 Documents</h5>
                       
@@ -639,7 +673,7 @@ const ReviewClaims = () => {
                             {selectedClaim.documents_blob_url && (
                               <ListGroup.Item className="px-0 py-2 border-0 border-bottom">
                                 <div className="d-flex justify-content-between align-items-center">
-                                  <div style={{ fontSize: '0.9rem' }}>
+                                  <div className="text-size-sm">
                                     <div className="fw-bold">📄 Claim Documents</div>
                                     <small className="text-muted">Uploaded {formatDate(selectedClaim.created_date)}</small>
                                   </div>
@@ -657,15 +691,15 @@ const ReviewClaims = () => {
                         </>
                       ) : (
                         <div className="text-center py-3">
-                          <span style={{ fontSize: '36px' }}>📭</span>
-                          <p className="text-muted mt-2 mb-0" style={{ fontSize: '0.9rem' }}>No documents uploaded</p>
+                          <span className="icon-36px">📭</span>
+                          <p className="text-muted mt-2 mb-0 text-size-sm">No documents uploaded</p>
                         </div>
                       )}
                     </Card.Body>
                   </Card>
 
                   {/* Status Timeline */}
-                  <Card className="shadow-sm border-0" style={{ background: 'linear-gradient(145deg, #FFFFFF 0%, #F9FAFB 100%)' }}>
+                  <Card className="shadow-sm border-0 bg-gradient-gray">
                     <Card.Body className="p-3">
                       <h5 className="mb-3 fw-bold">📊 Status Timeline</h5>
                       
@@ -673,12 +707,11 @@ const ReviewClaims = () => {
                         <ListGroup.Item className="px-0 py-2 border-0 border-bottom">
                           <div className="d-flex align-items-start">
                             <div className="me-2">
-                              <div className="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" 
-                                   style={{ width: '28px', height: '28px', fontSize: '14px' }}>
+                              <div className="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center icon-28px"> 
                                 ✓
                               </div>
                             </div>
-                            <div style={{ fontSize: '0.9rem' }}>
+                            <div className="text-size-sm">
                               <div className="fw-bold">Claim Submitted</div>
                               <small className="text-muted">{formatDate(selectedClaim.created_date)}</small>
                             </div>
@@ -689,12 +722,11 @@ const ReviewClaims = () => {
                           <ListGroup.Item className="px-0 py-2 border-0 border-bottom">
                             <div className="d-flex align-items-start">
                               <div className="me-2">
-                                <div className="rounded-circle bg-info text-white d-flex align-items-center justify-content-center" 
-                                     style={{ width: '28px', height: '28px', fontSize: '14px' }}>
+                                <div className="rounded-circle bg-info text-white d-flex align-items-center justify-content-center icon-28px">
                                   ✓
                                 </div>
                               </div>
-                              <div style={{ fontSize: '0.9rem' }}>
+                              <div className="text-size-sm">
                                 <div className="fw-bold">Under Review</div>
                                 <small className="text-muted">{formatDate(selectedClaim.updated_date)}</small>
                               </div>
@@ -706,12 +738,11 @@ const ReviewClaims = () => {
                           <ListGroup.Item className="px-0 py-2 border-0">
                             <div className="d-flex align-items-start">
                               <div className="me-2">
-                                <div className="rounded-circle bg-success text-white d-flex align-items-center justify-content-center" 
-                                     style={{ width: '28px', height: '28px', fontSize: '14px' }}>
+                                <div className="rounded-circle bg-success text-white d-flex align-items-center justify-content-center icon-28px">
                                   ✓
                                 </div>
                               </div>
-                              <div style={{ fontSize: '0.9rem' }}>
+                              <div className="text-size-sm">
                                 <div className="fw-bold">{selectedClaim.status}</div>
                                 <small className="text-muted">{formatDate(selectedClaim.updated_date)}</small>
                               </div>
@@ -726,7 +757,7 @@ const ReviewClaims = () => {
             </>
           )}
         </Modal.Body>
-        <Modal.Footer style={{ background: 'linear-gradient(145deg, #FFFFFF 0%, #F9FAFB 100%)' }}>
+        <Modal.Footer className="bg-gradient-gray">
           <Button variant="secondary" onClick={handleCloseDetailsModal}>
             Close
           </Button>
@@ -744,9 +775,9 @@ const ReviewClaims = () => {
 
       {/* Review/Update Claim Modal */}
       <Modal show={showReviewModal} onHide={handleCloseReviewModal} centered>
-        <Modal.Header closeButton style={{ background: 'linear-gradient(145deg, #FFFFFF 0%, #F9FAFB 100%)', borderBottom: '3px solid #10B981' }}>
+        <Modal.Header closeButton className="modal-header-gradient-green">
           <Modal.Title className="fw-bold">
-            <span style={{ fontSize: '24px', marginRight: '10px' }}>✍️</span>
+            <span className="icon-24px me-2">✍️</span>
             Review Claim: {selectedClaim?.claim_number}
           </Modal.Title>
         </Modal.Header>
@@ -818,7 +849,7 @@ const ReviewClaims = () => {
                             size="sm" 
                             variant="outline-danger" 
                             onClick={() => handleRemoveFile(index)}
-                            style={{ fontSize: '0.7rem', padding: '2px 8px' }}
+                            className="btn-xs"
                           >
                             ✕
                           </Button>
@@ -831,7 +862,7 @@ const ReviewClaims = () => {
             </>
           )}
         </Modal.Body>
-        <Modal.Footer style={{ background: 'linear-gradient(145deg, #FFFFFF 0%, #F9FAFB 100%)' }}>
+        <Modal.Footer className="bg-gradient-gray">
           <Button variant="secondary" onClick={handleCloseReviewModal}>
             Cancel
           </Button>
@@ -842,6 +873,193 @@ const ReviewClaims = () => {
           >
             💾 Submit Review
           </Button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* Fraud Analysis Modal */}
+      <Modal show={showFraudModal} onHide={handleCloseFraudModal} size="lg" centered>
+        <Modal.Header closeButton className="modal-header-gradient-warning">
+          <Modal.Title className="fw-bold">
+            <span className="icon-24px me-2">🔍</span>
+            AI Fraud Detection Analysis
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body className="modal-body-scroll">
+          {fraudAnalysis && (
+            <>
+              {/* Risk Score Card */}
+              <Card className="mb-3 shadow-sm border-0" style={{ 
+                background: `linear-gradient(145deg, #FFFFFF 0%, ${getRiskColor(fraudAnalysis.fraud_risk_score)}15 100%)`,
+                borderLeft: `5px solid ${getRiskColor(fraudAnalysis.fraud_risk_score)}`
+              }}>
+                <Card.Body className="p-4">
+                  <Row className="align-items-center">
+                    <Col md={6}>
+                      <h6 className="text-muted mb-2 text-uppercase text-xs">Fraud Risk Score</h6>
+                      <div className="d-flex align-items-center">
+                        <h1 className="mb-0 fw-bold fraud-score-display" style={{ 
+                          color: getRiskColor(fraudAnalysis.fraud_risk_score)
+                        }}>
+                          {fraudAnalysis.fraud_risk_score}
+                        </h1>
+                        <span className="ms-2 text-muted">/100</span>
+                      </div>
+                    </Col>
+                    <Col md={6} className="text-end">
+                      <h6 className="text-muted mb-2 text-uppercase text-xs">Risk Level</h6>
+                      {getRiskBadge(fraudAnalysis.risk_level)}
+                      <div className="mt-3">
+                        <Badge bg={fraudAnalysis.requires_investigation ? 'danger' : 'success'} className="px-3 py-2">
+                          {fraudAnalysis.requires_investigation ? '⚠️ Investigation Required' : '✅ Standard Review'}
+                        </Badge>
+                      </div>
+                    </Col>
+                  </Row>
+                </Card.Body>
+              </Card>
+
+              {/* Recommendation */}
+              <Card className="mb-3 shadow-sm border-0">
+                <Card.Header className="card-header-gradient-gray fw-bold">
+                  🤖 AI Recommendation
+                </Card.Header>
+                <Card.Body>
+                  <p className="mb-0">{fraudAnalysis.recommendation}</p>
+                </Card.Body>
+              </Card>
+
+              {/* Rule Violations */}
+              {fraudAnalysis.rule_violations && fraudAnalysis.rule_violations.length > 0 && (
+                <Card className="mb-3 shadow-sm border-0">
+                  <Card.Header className="card-header-gradient-red fw-bold">
+                    🚨 Rule Violations ({fraudAnalysis.rule_violations.length})
+                  </Card.Header>
+                  <Card.Body className="p-0">
+                    <ListGroup variant="flush">
+                      {fraudAnalysis.rule_violations.map((violation, index) => (
+                        <ListGroup.Item key={index}>
+                          <div className="d-flex justify-content-between align-items-start">
+                            <div className="flex-grow-1">
+                              <div className="fw-bold">{violation.rule_name}</div>
+                              <small className="text-muted">{violation.item || violation.details}</small>
+                              {violation.variance && (
+                                <div className="mt-1">
+                                  <Badge bg="warning" text="dark">{violation.variance}</Badge>
+                                  {violation.charged && (
+                                    <small className="text-muted ms-2">
+                                      Charged: ${violation.charged.toFixed(2)} vs Expected: ${violation.expected?.toFixed(2)}
+                                    </small>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                            <Badge bg={
+                              violation.severity === 'Critical' ? 'danger' :
+                              violation.severity === 'High' ? 'warning' :
+                              violation.severity === 'Medium' ? 'info' : 'secondary'
+                            }>
+                              {violation.severity}
+                            </Badge>
+                          </div>
+                        </ListGroup.Item>
+                      ))}
+                    </ListGroup>
+                  </Card.Body>
+                </Card>
+              )}
+
+              {/* Flagged Items from AI */}
+              {fraudAnalysis.flagged_items && fraudAnalysis.flagged_items.length > 0 && (
+                <Card className="mb-3 shadow-sm border-0">
+                  <Card.Header className="card-header-gradient-orange fw-bold">
+                    ⚡ AI-Detected Issues ({fraudAnalysis.flagged_items.length})
+                  </Card.Header>
+                  <Card.Body className="p-0">
+                    <ListGroup variant="flush">
+                      {fraudAnalysis.flagged_items.map((item, index) => (
+                        <ListGroup.Item key={index}>
+                          <div className="d-flex justify-content-between">
+                            <div>
+                              <div className="fw-bold">{item.line_item || item.issue}</div>
+                              <small className="text-muted">{item.details}</small>
+                            </div>
+                            <Badge bg={
+                              item.severity === 'Critical' ? 'danger' :
+                              item.severity === 'High' ? 'warning' :
+                              'info'
+                            }>
+                              {item.severity}
+                            </Badge>
+                          </div>
+                        </ListGroup.Item>
+                      ))}
+                    </ListGroup>
+                  </Card.Body>
+                </Card>
+              )}
+
+              {/* Provider Risk */}
+              {fraudAnalysis.provider_risk && (
+                <Card className="mb-3 shadow-sm border-0">
+                  <Card.Header className="card-header-gradient-blue-light fw-bold">
+                    🏥 Provider Risk Assessment
+                  </Card.Header>
+                  <Card.Body>
+                    <Row>
+                      <Col md={6}>
+                        <small className="text-muted">Provider Risk Score</small>
+                        <h5 className="mb-0">{fraudAnalysis.provider_risk.risk_score}/100</h5>
+                      </Col>
+                      <Col md={6}>
+                        <small className="text-muted">Network Status</small>
+                        <h5 className="mb-0">
+                          {fraudAnalysis.provider_risk.is_in_network ? (
+                            <Badge bg="success">In Network ✅</Badge>
+                          ) : (
+                            <Badge bg="danger">Out of Network ⚠️</Badge>
+                          )}
+                        </h5>
+                      </Col>
+                    </Row>
+                  </Card.Body>
+                </Card>
+              )}
+
+              {/* AI Analysis Details */}
+              {fraudAnalysis.ai_analysis && fraudAnalysis.ai_analysis.reasoning && (
+                <Card className="mb-3 shadow-sm border-0">
+                  <Card.Header className="card-header-gradient-purple fw-bold">
+                    💡 AI Analysis Details
+                  </Card.Header>
+                  <Card.Body>
+                    <p className="mb-0 whitespace-pre-wrap">{fraudAnalysis.ai_analysis.reasoning}</p>
+                  </Card.Body>
+                </Card>
+              )}
+
+              {/* No Issues Found */}
+              {(!fraudAnalysis.rule_violations || fraudAnalysis.rule_violations.length === 0) && 
+               (!fraudAnalysis.flagged_items || fraudAnalysis.flagged_items.length === 0) && (
+                <Alert variant="success">
+                  <strong>✅ No Fraud Indicators Detected</strong>
+                  <p className="mb-0 mt-2">This claim passed all fraud detection checks and appears legitimate based on cost benchmarks, policy compliance, and provider validation.</p>
+                </Alert>
+              )}
+            </>
+          )}
+        </Modal.Body>
+        <Modal.Footer className="bg-gradient-gray">
+          <Button variant="secondary" onClick={handleCloseFraudModal}>
+            Close
+          </Button>
+          {fraudAnalysis && fraudAnalysis.requires_investigation && (
+            <Button variant="danger" onClick={() => {
+              handleCloseFraudModal();
+              handleReviewClaim();
+            }}>
+              🚨 Start Investigation
+            </Button>
+          )}
         </Modal.Footer>
       </Modal>
     </Container>

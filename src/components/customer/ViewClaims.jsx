@@ -137,7 +137,7 @@ const ViewClaims = () => {
     <Container fluid className="py-4">
       {/* Breadcrumb Navigation */}
       <Breadcrumb className="mb-3">
-        <Breadcrumb.Item onClick={() => navigate('/customer/dashboard')} style={{ cursor: 'pointer' }}>
+        <Breadcrumb.Item onClick={() => navigate('/customer/dashboard')} className="breadcrumb-clickable">
            Dashboard
         </Breadcrumb.Item>
         <Breadcrumb.Item active>My Claims</Breadcrumb.Item>
@@ -147,7 +147,7 @@ const ViewClaims = () => {
       <div className="mb-4">
         <div className="d-flex align-items-center justify-content-between mb-2">
           <div className="d-flex align-items-center">
-            <img src={sparkleIcon} alt="" style={{ width: '32px', height: '32px', marginRight: '12px' }} />
+            <img src={sparkleIcon} alt="" className="icon-md me-3" />
             <h2 className="mb-0 fw-bold">My Claims</h2>
           </div>
           <Button 
@@ -168,7 +168,7 @@ const ViewClaims = () => {
       )}
 
       {/* Claims Table */}
-      <Card className="shadow-sm border-0" style={{ background: 'linear-gradient(145deg, #FFFFFF 0%, #F9FAFB 100%)' }}>
+      <Card className="shadow-sm border-0 bg-gradient-gray">
         <Card.Body className="p-3">
           <div className="d-flex justify-content-between align-items-center mb-4">
             <h4 className="mb-0 fw-bold">My Claims</h4>
@@ -226,7 +226,7 @@ const ViewClaims = () => {
                 variant="outline-primary"
                 onClick={handleViewDetails}
                 disabled={!selectedRow}
-                style={{ minWidth: '120px' }}
+                className="btn-min-w-120"
               >
                  View Details
               </Button>
@@ -235,7 +235,7 @@ const ViewClaims = () => {
                 variant="outline-info"
                 disabled={!selectedRow}
                 title="Download documents"
-                style={{ minWidth: '140px' }}
+                className="btn-min-w-140"
               >
                  Documents ({selectedRow?.documents_count || 0})
               </Button>
@@ -243,7 +243,7 @@ const ViewClaims = () => {
                 size="sm" 
                 variant="outline-warning"
                 onClick={() => navigate('/customer/file-claim')}
-                style={{ minWidth: '130px' }}
+                className="btn-min-w-130"
               >
                  File New Claim
               </Button>
@@ -257,7 +257,7 @@ const ViewClaims = () => {
             </div>
           ) : filteredClaims.length === 0 ? (
             <div className="text-center py-5">
-              <span style={{ fontSize: '64px' }}></span>
+              <span className="icon-4xl">📥</span>
               <h5 className="mt-3 text-muted">
                 {claims.length === 0 ? 'No Claims Filed Yet' : 'No Claims Match Your Search'}
               </h5>
@@ -268,12 +268,7 @@ const ViewClaims = () => {
               </p>
               {claims.length === 0 && (
                 <Button 
-                  className="mt-3"
-                  style={{ 
-                    backgroundColor: 'var(--ey-yellow, #FFE600)', 
-                    color: 'var(--ey-dark, #2E2E38)',
-                    border: 'none'
-                  }}
+                  className="mt-3 btn-ey-yellow"
                   onClick={() => navigate('/customer/file-claim')}
                 >
                    File Your First Claim
@@ -283,9 +278,9 @@ const ViewClaims = () => {
           ) : (
             <div className="table-responsive">
               <Table hover className="align-middle mb-0">
-                <thead style={{ backgroundColor: 'rgba(99,102,241,0.08)' }}>
+                <thead className="table-header-light">
                   <tr>
-                    <th style={{ width: '50px' }}></th>
+                    <th className="table-cell-50"></th>
                     <th>Claim #</th>
                     <th>Policy</th>
                     <th>Claim Type</th>
@@ -301,10 +296,7 @@ const ViewClaims = () => {
                     <tr 
                       key={claim.claim_id}
                       onClick={() => handleRowClick(claim)}
-                      style={{ 
-                        cursor: 'pointer',
-                        backgroundColor: selectedRow?.claim_id === claim.claim_id ? 'rgba(99,102,241,0.08)' : 'transparent'
-                      }}
+                      className={`table-row-clickable ${selectedRow?.claim_id === claim.claim_id ? 'table-row-selected' : ''}`}
                     >
                       <td className="text-center">
                         <Form.Check 
@@ -312,7 +304,7 @@ const ViewClaims = () => {
                           name="selectedClaim"
                           checked={selectedRow?.claim_id === claim.claim_id}
                           onChange={() => handleRowClick(claim)}
-                          style={{ cursor: 'pointer' }}
+                          className="cursor-pointer"
                         />
                       </td>
                       <td>
@@ -376,155 +368,129 @@ const ViewClaims = () => {
       {claims.length > 0 && (
         <Row className="mt-4">
           <Col md={3}>
-            <Card className="shadow-sm border-0 h-100" style={{ 
-              background: 'linear-gradient(145deg, #FFFFFF 0%, #EBF4FF 100%)',
-              borderLeft: '5px solid #2E6FF3'
-            }}>
+            <Card className="stat-card-primary">
               <Card.Body className="p-3">
                 <div className="d-flex justify-content-between align-items-start">
                   <div>
-                    <h6 className="text-muted mb-2 text-uppercase" style={{ fontSize: '0.75rem', letterSpacing: '0.5px' }}>
+                    <h6 className="stat-label">
                       Total Claims
                     </h6>
-                    <h1 className="mb-0 fw-bold" style={{ color: '#2E6FF3', fontSize: '2.5rem' }}>{claims.length}</h1>
+                    <h1 className="stat-value-primary">{claims.length}</h1>
                   </div>
-                  <div className="rounded-circle p-2" style={{ 
-                    background: 'linear-gradient(135deg, rgba(46,111,243,0.15) 0%, rgba(37,99,235,0.15) 100%)',
-                    width: '50px',
-                    height: '50px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}>
-                    <span style={{ fontSize: '28px' }}></span>
+                  <div className="stat-icon-primary-sm">
+                    <span className="icon-28px"></span>
                   </div>
                 </div>
               </Card.Body>
             </Card>
           </Col>
           <Col md={3}>
-            <Card className="shadow-sm border-0 h-100" style={{ 
-              background: 'linear-gradient(145deg, #FFFFFF 0%, #FFF8E1 100%)',
-              borderLeft: '5px solid #F59E0B'
-            }}>
+            <Card className="stat-card-warning">
               <Card.Body className="p-3">
                 <div className="d-flex justify-content-between align-items-start">
                   <div>
-                    <h6 className="text-muted mb-2 text-uppercase" style={{ fontSize: '0.75rem', letterSpacing: '0.5px' }}>
+                    <h6 className="stat-label">
                       Pending Review
                     </h6>
-                    <h1 className="mb-0 fw-bold" style={{ color: '#F59E0B', fontSize: '2.5rem' }}>
+                    <h1 className="stat-value-warning">
                       {claims.filter(c => c.status === 'Submitted' || c.status === 'Under Review').length}
                     </h1>
                   </div>
-                  <div className="rounded-circle p-2" style={{ 
-                    background: 'linear-gradient(135deg, rgba(245,158,11,0.15) 0%, rgba(217,119,6,0.15) 100%)',
-                    width: '50px',
-                    height: '50px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}>
-                    <span style={{ fontSize: '28px' }}></span>
+                  <div className="stat-icon-warning-sm">
+                    <span className="icon-28px"></span>
                   </div>
                 </div>
               </Card.Body>
             </Card>
           </Col>
           <Col md={3}>
-            <Card className="shadow-sm border-0 h-100" style={{ 
-              background: 'linear-gradient(145deg, #FFFFFF 0%, #F0FFF4 100%)',
-              borderLeft: '5px solid #10B981'
-            }}>
+            <Card className="stat-card-success">
               <Card.Body className="p-3">
                 <div className="d-flex justify-content-between align-items-start">
                   <div>
-                    <h6 className="text-muted mb-2 text-uppercase" style={{ fontSize: '0.75rem', letterSpacing: '0.5px' }}>
+                    <h6 className="stat-label">
                       Approved
                     </h6>
-                    <h1 className="mb-0 fw-bold" style={{ color: '#10B981', fontSize: '2.5rem' }}>
+                    <h1 className="stat-value-success">
                       {claims.filter(c => c.status === 'Approved' || c.status === 'Settled').length}
                     </h1>
                   </div>
-                  <div className="rounded-circle p-2" style={{ 
-                    background: 'linear-gradient(135deg, rgba(16,185,129,0.15) 0%, rgba(5,150,105,0.15) 100%)',
-                    width: '50px',
-                    height: '50px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}>
-                    <span style={{ fontSize: '28px' }}></span>
+                  <div className="stat-icon-success-sm">
+                    <span className="icon-28px"></span>
                   </div>
                 </div>
               </Card.Body>
             </Card>
           </Col>
           <Col md={3}>
-            <Card className="shadow-sm border-0 h-100" style={{ 
-              background: 'linear-gradient(145deg, #FFFFFF 0%, #F0FDF4 100%)',
-              borderLeft: '5px solid #059669'
-            }}>
+            <Card className="stat-card-secondary">
               <Card.Body className="p-3">
                 <div className="d-flex justify-content-between align-items-start">
                   <div>
-                    <h6 className="text-muted mb-2 text-uppercase" style={{ fontSize: '0.75rem', letterSpacing: '0.5px' }}>
+                    <h6 className="stat-label">
+                      Total Settled
+                    </h6>
+                    <h1 className="stat-value-success">
+                      {formatCurrency(
+                        claims
+                          .filter(c => c.settlement_amount)
+                          .reduce((sum, c) => sum + c.settlement_amount, 0)
+                      )}
+                    </h1>
+                  </div>
+                  <div className="stat-icon-secondary-sm">
+                    <span className="icon-28px"></span>
+                  </div>
+                </div>
+              </Card.Body>
+            </Card>
+          </Col>
+        </Row>
+      )}
 
       {/* Claim Details Modal */}
       <Modal show={showDetailsModal} onHide={handleCloseModal} size="xl" centered>
-        <Modal.Header closeButton style={{ background: 'linear-gradient(145deg, #FFFFFF 0%, #F9FAFB 100%)', borderBottom: '3px solid #FFE600' }}>
+        <Modal.Header closeButton className="modal-header-gradient">
           <Modal.Title className="fw-bold">
-            <span style={{ fontSize: '24px', marginRight: '10px' }}>📋</span>
+            <span className="icon-24px me-2">📋</span>
             {selectedClaim?.claim_number}
           </Modal.Title>
         </Modal.Header>
-        <Modal.Body style={{ maxHeight: '70vh', overflowY: 'auto' }}>
+        <Modal.Body className="modal-body-scroll">
           {selectedClaim && (
             <>
               {/* Status and Overview */}
               <Row className="mb-4">
                 <Col md={3}>
-                  <Card className="shadow-sm border-0 h-100" style={{ 
-                    background: 'linear-gradient(145deg, #FFFFFF 0%, #EBF4FF 100%)',
-                    borderLeft: '5px solid #2E6FF3'
-                  }}>
+                  <Card className="detail-card-blue">
                     <Card.Body className="p-3">
-                      <h6 className="text-muted mb-2 text-uppercase" style={{ fontSize: '0.7rem' }}>Policy</h6>
-                      <h5 className="mb-0 fw-bold" style={{ color: '#2E6FF3' }}>{selectedClaim.policy_number}</h5>
+                      <h6 className="stat-label-sm">Policy</h6>
+                      <h5 className="mb-0 fw-bold text-blue">{selectedClaim.policy_number}</h5>
                     </Card.Body>
                   </Card>
                 </Col>
                 <Col md={3}>
-                  <Card className="shadow-sm border-0 h-100" style={{ 
-                    background: 'linear-gradient(145deg, #FFFFFF 0%, #FFF8E1 100%)',
-                    borderLeft: '5px solid #F59E0B'
-                  }}>
+                  <Card className="detail-card-warning">
                     <Card.Body className="p-3">
-                      <h6 className="text-muted mb-2 text-uppercase" style={{ fontSize: '0.7rem' }}>Estimated</h6>
-                      <h5 className="mb-0 fw-bold" style={{ color: '#F59E0B' }}>{formatCurrency(selectedClaim.estimated_amount)}</h5>
+                      <h6 className="stat-label-sm">Estimated</h6>
+                      <h5 className="mb-0 fw-bold text-warning-color">{formatCurrency(selectedClaim.estimated_amount)}</h5>
                     </Card.Body>
                   </Card>
                 </Col>
                 <Col md={3}>
-                  <Card className="shadow-sm border-0 h-100" style={{ 
-                    background: 'linear-gradient(145deg, #FFFFFF 0%, #F0FFF4 100%)',
-                    borderLeft: '5px solid #10B981'
-                  }}>
+                  <Card className="detail-card-success">
                     <Card.Body className="p-3">
-                      <h6 className="text-muted mb-2 text-uppercase" style={{ fontSize: '0.7rem' }}>Approved</h6>
-                      <h5 className="mb-0 fw-bold" style={{ color: '#10B981' }}>
+                      <h6 className="stat-label-sm">Approved</h6>
+                      <h5 className="mb-0 fw-bold text-success-color">
                         {selectedClaim.approved_amount ? formatCurrency(selectedClaim.approved_amount) : 'Pending'}
                       </h5>
                     </Card.Body>
                   </Card>
                 </Col>
                 <Col md={3}>
-                  <Card className="shadow-sm border-0 h-100" style={{ 
-                    background: 'linear-gradient(145deg, #FFFFFF 0%, #F0FDF4 100%)',
-                    borderLeft: '5px solid #059669'
-                  }}>
+                  <Card className="detail-card-green">
                     <Card.Body className="p-3">
-                      <h6 className="text-muted mb-2 text-uppercase" style={{ fontSize: '0.7rem' }}>Status</h6>
+                      <h6 className="stat-label-sm">Status</h6>
                       <div>{getStatusBadge(selectedClaim.status)}</div>
                     </Card.Body>
                   </Card>
@@ -534,14 +500,14 @@ const ViewClaims = () => {
               <Row>
                 {/* Claim Information */}
                 <Col md={8}>
-                  <Card className="shadow-sm border-0 mb-3" style={{ background: 'linear-gradient(145deg, #FFFFFF 0%, #F9FAFB 100%)' }}>
+                  <Card className="shadow-sm border-0 mb-3 bg-gradient-gray">
                     <Card.Body className="p-3">
                       <h5 className="mb-3 fw-bold">📋 Claim Information</h5>
                       
                       <Table borderless size="sm" className="mb-0">
                         <tbody>
                           <tr>
-                            <td className="text-muted" style={{ width: '40%' }}>Claim Type</td>
+                            <td className="text-muted table-col-40">Claim Type</td>
                             <td className="fw-bold">{selectedClaim.claim_type}</td>
                           </tr>
                           <tr>
@@ -571,7 +537,7 @@ const ViewClaims = () => {
 
                   {/* Additional Details based on Claim Type */}
                   {(selectedClaim.vehicle_info || selectedClaim.driver_license || selectedClaim.police_report_number) && (
-                    <Card className="shadow-sm border-0 mb-3" style={{ background: 'linear-gradient(145deg, #FFFFFF 0%, #F9FAFB 100%)' }}>
+                    <Card className="shadow-sm border-0 mb-3 bg-gradient-gray">
                       <Card.Body className="p-3">
                         <h5 className="mb-3 fw-bold">🚗 Vehicle/Auto Information</h5>
                         
@@ -579,7 +545,7 @@ const ViewClaims = () => {
                           <tbody>
                             {selectedClaim.vehicle_info && (
                               <tr>
-                                <td className="text-muted" style={{ width: '40%' }}>Vehicle Information</td>
+                                <td className="text-muted table-col-40">Vehicle Information</td>
                                 <td className="fw-bold">{selectedClaim.vehicle_info}</td>
                               </tr>
                             )}
@@ -608,7 +574,7 @@ const ViewClaims = () => {
                   )}
 
                   {(selectedClaim.hospital_info || selectedClaim.diagnosis || selectedClaim.treatment_date) && (
-                    <Card className="shadow-sm border-0 mb-3" style={{ background: 'linear-gradient(145deg, #FFFFFF 0%, #F9FAFB 100%)' }}>
+                    <Card className="shadow-sm border-0 mb-3 bg-gradient-gray">
                       <Card.Body className="p-3">
                         <h5 className="mb-3 fw-bold">🏥 Health/Medical Information</h5>
                         
@@ -616,7 +582,7 @@ const ViewClaims = () => {
                           <tbody>
                             {selectedClaim.hospital_info && (
                               <tr>
-                                <td className="text-muted" style={{ width: '40%' }}>Hospital/Provider</td>
+                                <td className="text-muted table-col-40">Hospital/Provider</td>
                                 <td className="fw-bold">{selectedClaim.hospital_info}</td>
                               </tr>
                             )}
@@ -639,7 +605,7 @@ const ViewClaims = () => {
                   )}
 
                   {(selectedClaim.property_address || selectedClaim.damage_type) && (
-                    <Card className="shadow-sm border-0" style={{ background: 'linear-gradient(145deg, #FFFFFF 0%, #F9FAFB 100%)' }}>
+                    <Card className="shadow-sm border-0 bg-gradient-gray">
                       <Card.Body className="p-3">
                         <h5 className="mb-3 fw-bold">🏠 Property Information</h5>
                         
@@ -647,7 +613,7 @@ const ViewClaims = () => {
                           <tbody>
                             {selectedClaim.property_address && (
                               <tr>
-                                <td className="text-muted" style={{ width: '40%' }}>Property Address</td>
+                                <td className="text-muted table-col-40">Property Address</td>
                                 <td className="fw-bold">{selectedClaim.property_address}</td>
                               </tr>
                             )}
@@ -667,7 +633,7 @@ const ViewClaims = () => {
                 {/* Documents and Timeline */}
                 <Col md={4}>
                   {/* Documents Section */}
-                  <Card className="shadow-sm border-0 mb-3" style={{ background: 'linear-gradient(145deg, #FFFFFF 0%, #F9FAFB 100%)' }}>
+                  <Card className="shadow-sm border-0 mb-3 bg-gradient-gray">
                     <Card.Body className="p-3">
                       <h5 className="mb-3 fw-bold">📎 Documents</h5>
                       
@@ -683,7 +649,7 @@ const ViewClaims = () => {
                             {selectedClaim.documents_blob_url && (
                               <ListGroup.Item className="px-0 py-2 border-0 border-bottom">
                                 <div className="d-flex justify-content-between align-items-center">
-                                  <div style={{ fontSize: '0.9rem' }}>
+                                  <div className="text-size-sm">
                                     <div className="fw-bold">📄 Claim Documents</div>
                                     <small className="text-muted">Uploaded {formatDate(selectedClaim.created_date)}</small>
                                   </div>
@@ -701,15 +667,15 @@ const ViewClaims = () => {
                         </>
                       ) : (
                         <div className="text-center py-3">
-                          <span style={{ fontSize: '36px' }}>📭</span>
-                          <p className="text-muted mt-2 mb-0" style={{ fontSize: '0.9rem' }}>No documents uploaded</p>
+                          <span className="icon-36px">📭</span>
+                          <p className="text-muted mt-2 mb-0 text-size-sm">No documents uploaded</p>
                         </div>
                       )}
                     </Card.Body>
                   </Card>
 
                   {/* Status Timeline */}
-                  <Card className="shadow-sm border-0" style={{ background: 'linear-gradient(145deg, #FFFFFF 0%, #F9FAFB 100%)' }}>
+                  <Card className="shadow-sm border-0 bg-gradient-gray">
                     <Card.Body className="p-3">
                       <h5 className="mb-3 fw-bold">📊 Status Timeline</h5>
                       
@@ -717,12 +683,11 @@ const ViewClaims = () => {
                         <ListGroup.Item className="px-0 py-2 border-0 border-bottom">
                           <div className="d-flex align-items-start">
                             <div className="me-2">
-                              <div className="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" 
-                                   style={{ width: '28px', height: '28px', fontSize: '14px' }}>
+                              <div className="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center icon-28px">
                                 ✓
                               </div>
                             </div>
-                            <div style={{ fontSize: '0.9rem' }}>
+                            <div className="text-size-sm">
                               <div className="fw-bold">Claim Submitted</div>
                               <small className="text-muted">{formatDate(selectedClaim.created_date)}</small>
                             </div>
@@ -733,12 +698,11 @@ const ViewClaims = () => {
                           <ListGroup.Item className="px-0 py-2 border-0 border-bottom">
                             <div className="d-flex align-items-start">
                               <div className="me-2">
-                                <div className="rounded-circle bg-info text-white d-flex align-items-center justify-content-center" 
-                                     style={{ width: '28px', height: '28px', fontSize: '14px' }}>
+                                <div className="rounded-circle bg-info text-white d-flex align-items-center justify-content-center icon-28px">
                                   ✓
                                 </div>
                               </div>
-                              <div style={{ fontSize: '0.9rem' }}>
+                              <div className="text-size-sm">
                                 <div className="fw-bold">Under Review</div>
                                 <small className="text-muted">{formatDate(selectedClaim.updated_date)}</small>
                               </div>
@@ -750,12 +714,11 @@ const ViewClaims = () => {
                           <ListGroup.Item className="px-0 py-2 border-0">
                             <div className="d-flex align-items-start">
                               <div className="me-2">
-                                <div className="rounded-circle bg-success text-white d-flex align-items-center justify-content-center" 
-                                     style={{ width: '28px', height: '28px', fontSize: '14px' }}>
+                                <div className="rounded-circle bg-success text-white d-flex align-items-center justify-content-center icon-28px">
                                   ✓
                                 </div>
                               </div>
-                              <div style={{ fontSize: '0.9rem' }}>
+                              <div className="text-size-sm">
                                 <div className="fw-bold">{selectedClaim.status}</div>
                                 <small className="text-muted">{formatDate(selectedClaim.updated_date)}</small>
                               </div>
@@ -770,7 +733,7 @@ const ViewClaims = () => {
             </>
           )}
         </Modal.Body>
-        <Modal.Footer style={{ background: 'linear-gradient(145deg, #FFFFFF 0%, #F9FAFB 100%)' }}>
+        <Modal.Footer className="bg-gradient-gray">
           <Button variant="secondary" onClick={handleCloseModal}>
             Close
           </Button>
@@ -784,32 +747,6 @@ const ViewClaims = () => {
           )}
         </Modal.Footer>
       </Modal>
-                      Total Settled
-                    </h6>
-                    <h1 className="mb-0 fw-bold" style={{ color: '#059669', fontSize: '1.75rem' }}>
-                      {formatCurrency(
-                        claims
-                          .filter(c => c.settlement_amount)
-                          .reduce((sum, c) => sum + c.settlement_amount, 0)
-                      )}
-                    </h1>
-                  </div>
-                  <div className="rounded-circle p-2" style={{ 
-                    background: 'linear-gradient(135deg, rgba(5,150,105,0.15) 0%, rgba(4,120,87,0.15) 100%)',
-                    width: '50px',
-                    height: '50px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}>
-                    <span style={{ fontSize: '28px' }}></span>
-                  </div>
-                </div>
-              </Card.Body>
-            </Card>
-          </Col>
-        </Row>
-      )}
     </Container>
   );
 };

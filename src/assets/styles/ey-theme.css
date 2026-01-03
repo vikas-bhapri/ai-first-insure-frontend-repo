@@ -8,7 +8,7 @@ Uses EY Interstate font family with proper color scheme and layout
 /* Root Variables */
 :root {
   /* EY Gradient Colors from Screenshot */
-  --primary-gradient: linear-gradient(135deg, #6366F1 0%, #8B5CF6 20%, #EC4899 40%, #F97316 60%, #EAB308 80%, #10B981 100%);
+  --primary-gradient: linear-gradient(135deg, #8F96FF 0%, #A78BFA 20%, #F8ACD6 40%, #FDC078 60%, #FDD456 80%, #73E6B8 100%);
   --card-gradient: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.9) 100%);
   --welcome-gradient: linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.6) 100%);
   
@@ -50,6 +50,7 @@ body {
 /* Global Typography with EY Interstate */
 * {
   font-family: var(--font-primary);
+  font-weight: 400;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -57,15 +58,16 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--text-primary);
 }
 
-h1 { font-weight: 700; font-size: 2.5rem; }
-h2 { font-weight: 700; font-size: 2rem; }
+h1 { font-weight: 600; font-size: 2.5rem; }
+h2 { font-weight: 600; font-size: 2rem; }
 h3 { font-weight: 500; font-size: 1.5rem; }
 h4 { font-weight: 500; font-size: 1.25rem; }
-h5 { font-weight: 500; font-size: 1.125rem; }
+h5 { font-weight: 400; font-size: 1.125rem; }
 h6 { font-weight: 400; font-size: 1rem; }
 
 p, span, div, a, label, input, select, textarea, button {
   font-family: var(--font-body);
+  font-weight: 400;
 }
 
 /* EY Header with Prominent Logo Positioning */
@@ -117,7 +119,7 @@ p, span, div, a, label, input, select, textarea, button {
 
 .ey-main-title {
   font-family: var(--font-headings);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 1.5rem;
   color: white;
   line-height: 1.2;
@@ -250,7 +252,7 @@ p, span, div, a, label, input, select, textarea, button {
 .welcome-title {
   font-family: var(--font-headings);
   font-size: 1.5rem;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--text-primary);
   margin-bottom: 1rem;
 }
@@ -454,7 +456,7 @@ p, span, div, a, label, input, select, textarea, button {
 
 .metric-value {
   font-family: var(--font-body);
-  font-weight: 500;
+  font-weight: 400;
   font-size: 1rem;
   color: var(--text-primary);
 }
@@ -465,7 +467,7 @@ p, span, div, a, label, input, select, textarea, button {
   color: var(--text-primary);
   padding: 0.25rem 0.5rem;
   border-radius: 8px;
-  font-weight: 600;
+  font-weight: 500;
   font-size: 0.875rem;
 }
 
@@ -485,7 +487,7 @@ p, span, div, a, label, input, select, textarea, button {
   border: none;
   border-radius: 8px;
   padding: 0.75rem 1.5rem;
-  font-weight: 500;
+  font-weight: 400;
   transition: all 0.3s ease;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }

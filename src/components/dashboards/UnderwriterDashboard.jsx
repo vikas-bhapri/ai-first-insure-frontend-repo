@@ -2,28 +2,53 @@
  * Underwriter Dashboard - EY Themed
  * Underwriter workflows: review submissions, eligibility checks, policy issuance
  */
-import React, { useState } from 'react';
-import { Container, Row, Col, Card, Badge } from 'react-bootstrap';
+import React, { useState, useEffect } from 'react';
+import { Container, Row, Col, Card, Badge, Button } from 'react-bootstrap';
+import { useNavigate } from 'react-router-dom';
+import { underwriterAPI } from '../../services/api';
 import sparkleIcon from '../../assets/images/sparkle.svg';
 
 const UnderwriterDashboard = () => {
+  const navigate = useNavigate();
   const [userInfo] = useState(() => {
     const stored = localStorage.getItem('user_info');
     return stored ? JSON.parse(stored) : {};
   });
+  const [stats, setStats] = useState({
+    pending_quotes: 0,
+    approved_today: 0,
+    high_risk_quotes: 0
+  });
+
+  useEffect(() => {
+    loadDashboardStats();
+  }, []);
+
+  const loadDashboardStats = async () => {
+    try {
+      const response = await underwriterAPI.getDashboardStats();
+      console.log('📊 Dashboard stats:', response.data);
+      setStats(response.data);
+    } catch (error) {
+      console.error('Error loading dashboard stats:', error);
+      // Set default values on error
+      setStats({
+        pending_quotes: 0,
+        approved_today: 0,
+        high_risk_quotes: 0
+      });
+    }
+  };
 
   return (
     <Container fluid className="mt-4 mb-5">
       {/* Welcome Header */}
-      <div className="mb-4 p-4 rounded shadow-sm" style={{ 
-        background: 'linear-gradient(135deg, rgba(99,102,241,0.15) 0%, rgba(139,92,246,0.15) 100%)',
-        border: '2px solid rgba(99,102,241,0.4)'
-      }}>
-        <h2 className="mb-1 fw-bold" style={{ color: 'var(--ey-dark, #2E2E38)' }}>
+      <div className="mb-4 p-4 rounded shadow-sm page-header-purple">
+        <h2 className="mb-1 fw-bold page-title">
           Underwriter Dashboard
         </h2>
         <p className="text-muted mb-0 d-flex align-items-center">
-          <img src={sparkleIcon} alt="AI" style={{ width: '20px', height: '20px', marginRight: '10px' }} />
+          <img src={sparkleIcon} alt="AI" className="icon-sm me-2" />
           <span>Welcome, {userInfo.first_name || 'Underwriter'}! AI-assisted risk assessment ready</span>
         </p>
       </div>
@@ -31,28 +56,18 @@ const UnderwriterDashboard = () => {
       {/* Quick Stats */}
       <Row className="mb-4 g-4">
         <Col md={4}>
-          <Card className="shadow-sm border-0 h-100" style={{ 
-            background: 'linear-gradient(145deg, #FFFFFF 0%, #FEF3C7 100%)',
-            borderLeft: '5px solid #F59E0B'
-          }}>
+          <Card className="shadow-sm border-0 h-100 stat-card-warning">
             <Card.Body className="p-4">
               <div className="d-flex justify-content-between align-items-start">
                 <div>
-                  <h6 className="text-muted mb-2 text-uppercase" style={{ fontSize: '0.75rem', letterSpacing: '0.5px' }}>
+                  <h6 className="text-muted mb-2 text-uppercase stat-label">
                     Pending Applications
                   </h6>
-                  <h1 className="mb-0 fw-bold" style={{ color: '#F59E0B', fontSize: '2.5rem' }}>0</h1>
-                  <p className="text-muted mb-0 mt-2" style={{ fontSize: '0.875rem' }}>Awaiting review</p>
+                  <h1 className="mb-0 fw-bold stat-value-warning">{stats.pending_quotes}</h1>
+                  <p className="text-muted mb-0 mt-2 stat-subtitle">Awaiting review</p>
                 </div>
-                <div className="rounded-circle p-3" style={{ 
-                  background: 'rgba(245,158,11,0.15)',
-                  width: '60px',
-                  height: '60px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}>
-                  <span style={{ fontSize: '28px' }}>⏳</span>
+                <div className="rounded-circle p-3 stat-icon-warning">
+                  <span className="icon-emoji-lg">⏳</span>
                 </div>
               </div>
             </Card.Body>
@@ -60,28 +75,18 @@ const UnderwriterDashboard = () => {
         </Col>
 
         <Col md={4}>
-          <Card className="shadow-sm border-0 h-100" style={{ 
-            background: 'linear-gradient(145deg, #FFFFFF 0%, #D1FAE5 100%)',
-            borderLeft: '5px solid #10B981'
-          }}>
+          <Card className="shadow-sm border-0 h-100 stat-card-success">
             <Card.Body className="p-4">
               <div className="d-flex justify-content-between align-items-start">
                 <div>
-                  <h6 className="text-muted mb-2 text-uppercase" style={{ fontSize: '0.75rem', letterSpacing: '0.5px' }}>
+                  <h6 className="text-muted mb-2 text-uppercase stat-label">
                     Approved Today
                   </h6>
-                  <h1 className="mb-0 fw-bold" style={{ color: '#10B981', fontSize: '2.5rem' }}>0</h1>
-                  <p className="text-muted mb-0 mt-2" style={{ fontSize: '0.875rem' }}>Policies issued</p>
+                  <h1 className="mb-0 fw-bold stat-value-success">{stats.approved_today}</h1>
+                  <p className="text-muted mb-0 mt-2 stat-subtitle">Policies issued</p>
                 </div>
-                <div className="rounded-circle p-3" style={{ 
-                  background: 'rgba(16,185,129,0.15)',
-                  width: '60px',
-                  height: '60px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}>
-                  <span style={{ fontSize: '28px' }}>✅</span>
+                <div className="rounded-circle p-3 stat-icon-success">
+                  <span className="icon-emoji-lg">✅</span>
                 </div>
               </div>
             </Card.Body>
@@ -89,28 +94,18 @@ const UnderwriterDashboard = () => {
         </Col>
 
         <Col md={4}>
-          <Card className="shadow-sm border-0 h-100" style={{ 
-            background: 'linear-gradient(145deg, #FFFFFF 0%, #FEE2E2 100%)',
-            borderLeft: '5px solid #EF4444'
-          }}>
+          <Card className="shadow-sm border-0 h-100 stat-card-danger">
             <Card.Body className="p-4">
               <div className="d-flex justify-content-between align-items-start">
                 <div>
-                  <h6 className="text-muted mb-2 text-uppercase" style={{ fontSize: '0.75rem', letterSpacing: '0.5px' }}>
+                  <h6 className="text-muted mb-2 text-uppercase stat-label">
                     High Risk Cases
                   </h6>
-                  <h1 className="mb-0 fw-bold" style={{ color: '#EF4444', fontSize: '2.5rem' }}>0</h1>
-                  <p className="text-muted mb-0 mt-2" style={{ fontSize: '0.875rem' }}>Requiring attention</p>
+                  <h1 className="mb-0 fw-bold stat-value-danger">{stats.high_risk_quotes}</h1>
+                  <p className="text-muted mb-0 mt-2 stat-subtitle">Requiring attention</p>
                 </div>
-                <div className="rounded-circle p-3" style={{ 
-                  background: 'rgba(239,68,68,0.15)',
-                  width: '60px',
-                  height: '60px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}>
-                  <span style={{ fontSize: '28px' }}>⚠️</span>
+                <div className="rounded-circle p-3 stat-icon-danger">
+                  <span className="icon-emoji-lg">⚠️</span>
                 </div>
               </div>
             </Card.Body>
@@ -121,21 +116,30 @@ const UnderwriterDashboard = () => {
       {/* AI Tools Section */}
       <Row>
         <Col>
-          <Card className="shadow-sm border-0" style={{ background: 'linear-gradient(145deg, #FFFFFF 0%, #F3F4F6 100%)' }}>
+          <Card className="shadow-sm border-0 bg-gradient-gray">
             <Card.Body className="p-4">
-              <h4 className="mb-3 fw-bold">
-                <img src={sparkleIcon} alt="AI" style={{ width: '24px', marginRight: '10px' }} />
-                AI-Powered Tools
-              </h4>
+              <div className="d-flex justify-content-between align-items-center mb-3">
+                <h4 className="mb-0 fw-bold">
+                  <img src={sparkleIcon} alt="AI" className="icon-sm me-2" />
+                  Quick Actions
+                </h4>
+                <Button 
+                  variant="primary"
+                  onClick={() => navigate('/underwriter/review-quotes')}
+                  className="d-flex align-items-center btn-ey-yellow"
+                >
+                  📋 Review Quotes
+                </Button>
+              </div>
               <Row className="g-3">
                 <Col md={6}>
-                  <div className="p-3 rounded" style={{ background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.2)' }}>
+                  <div className="p-3 rounded bg-light-purple-bordered">
                     <h6 className="fw-bold mb-2">🎯 Risk Assessment</h6>
                     <p className="text-muted small mb-0">AI-powered analysis of applicant risk profiles</p>
                   </div>
                 </Col>
                 <Col md={6}>
-                  <div className="p-3 rounded" style={{ background: 'rgba(255,230,0,0.12)', border: '1px solid rgba(255,230,0,0.3)' }}>
+                  <div className="p-3 rounded bg-light-yellow-bordered">
                     <h6 className="fw-bold mb-2">📊 Document Analysis</h6>
                     <p className="text-muted small mb-0">Automated review of application documents</p>
                   </div>

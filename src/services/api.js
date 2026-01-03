@@ -46,18 +46,22 @@ api.interceptors.response.use(
 
 // Auth API calls
 export const authAPI = {
-  login: (username, password) => 
-    api.post('/auth/login', { username, password }),
+  // SQL-based authentication (primary)
+  registerSQL: (userData) =>
+    api.post('/auth-sql/register', userData),
   
-  register: (userData) => 
-    api.post('/auth/register', userData),
+  loginSQL: (username, password) =>
+    api.post('/auth-sql/login', { username, password }),
+  
+  changePassword: (currentPassword, newPassword) =>
+    api.post('/auth-sql/change-password', { currentPassword, newPassword }),
   
   verifyToken: () => 
-    api.get('/auth/verify'),
-  
-  logout: () => 
-    api.post('/auth/logout'),
+    api.get('/auth-sql/verify'),
 };
+
+// Helper functions
+export const registerUser = (userData) => authAPI.registerSQL(userData);
 
 // Customer API calls
 export const customerAPI = {
@@ -127,10 +131,35 @@ export const customerAPI = {
   
   getClaims: () => 
     api.get('/customer/claims'),
+  
+  getPolicyDocuments: () =>
+    api.get('/customer/policy-documents'),
+  
+  getPolicyDocumentByQuote: (quoteId) =>
+    api.get(`/customer/policy-document/${quoteId}`),
 };
 
 // Underwriter API calls
 export const underwriterAPI = {
+  // Quote review endpoints
+  getQuotes: () => 
+    api.get('/underwriter/quotes'),
+  
+  // Get AI-powered review with documents, summary, eligibility check
+  getAIReview: (quoteId) =>
+    api.get(`/underwriter/quote/${quoteId}/ai-review`),
+  
+  // Generate policy PDF for bound quotes
+  generatePolicyPDF: (quoteId) =>
+    api.get(`/underwriter/quote/${quoteId}/generate-policy-pdf`, { responseType: 'blob' }),
+  
+  updateQuoteStatus: (quoteId, data) => 
+    api.post(`/underwriter/quote/${quoteId}/update-status`, data),
+  
+  getDashboardStats: () => 
+    api.get('/underwriter/dashboard/stats'),
+  
+  // Legacy policy submission endpoints
   getSubmissions: () => 
     api.get('/underwriter/submissions'),
   
@@ -183,6 +212,9 @@ export const adjusterAPI = {
   requestDocuments: (claimId, missingItems) => 
     api.post(`/adjuster/claim/${claimId}/request-documents`, { missing_items: missingItems }),
   
+  analyzeFraud: (claimId) =>
+    api.post(`/adjuster/claim/${claimId}/fraud-analysis`),
+  
   triageClaim: (claimId) => 
     api.post(`/adjuster/claim/${claimId}/triage`),
   
@@ -212,6 +244,77 @@ export const siuAPI = {
   
   getDashboard: () => 
     api.get('/siu/dashboard'),
+};
+
+// Admin API calls
+export const adminAPI = {
+  getDashboardStats: () => 
+    api.get('/admin/dashboard/stats'),
+  
+  getUsers: () => 
+    api.get('/admin/users'),
+  
+  getUser: (userId) =>
+    api.get(`/admin/users/${userId}`),
+  
+  updateUser: (userId, data) =>
+    api.put(`/admin/users/${userId}`, data),
+  
+  deactivateUser: (userId) =>
+    api.post(`/admin/users/${userId}/deactivate`),
+  
+  activateUser: (userId) =>
+    api.post(`/admin/users/${userId}/activate`),
+  
+  resetUserPassword: (userId, newPassword) =>
+    api.post(`/admin/users/${userId}/reset-password`, { newPassword }),
+  
+  getMonthlyReport: (monthOffset = 0) => 
+    api.get('/admin/reports/monthly', { params: { month_offset: monthOffset } }),
+  
+  // Roles & Permissions
+  getRoles: () =>
+    api.get('/admin/roles'),
+  
+  getRolePermissions: (roleId) =>
+    api.get(`/admin/roles/${roleId}/permissions`),
+  
+  assignPermissionToRole: (roleId, permissionId) =>
+    api.post(`/admin/roles/${roleId}/permissions`, { permissionId }),
+  
+  revokePermissionFromRole: (roleId, permissionId) =>
+    api.delete(`/admin/roles/${roleId}/permissions/${permissionId}`),
+  
+  getAllPermissions: () =>
+    api.get('/admin/permissions'),
+  
+  // Audit Logs
+  getAuditLogs: (params) =>
+    api.get('/admin/audit-logs', { params }),
+  
+  // Multi-Role Management
+  getUserRoles: (userId) =>
+    api.get(`/admin/users/${userId}/roles`),
+  
+  assignUserRoles: (userId, roleIds) =>
+    api.post(`/admin/users/${userId}/roles`, { roleIds }),
+  
+  removeUserRole: (userId, roleId) =>
+    api.delete(`/admin/users/${userId}/roles/${roleId}`),
+  
+  // Fraud Rules Management
+  getFraudRules: () => 
+    api.get('/admin/fraud-rules'),
+  
+  updateFraudRule: (ruleId, data) => 
+    api.put(`/admin/fraud-rules/${ruleId}`, data),
+  
+  // Coverage Rules Management
+  getCoverageRules: () => 
+    api.get('/admin/coverage-rules'),
+  
+  updateCoverageRule: (ruleId, data) => 
+    api.put(`/admin/coverage-rules/${ruleId}`, data),
 };
 
 export default api;

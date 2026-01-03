@@ -3,7 +3,7 @@
  * Handles user authentication with JWT
  */
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { Container, Row, Col, Card, Form, Button, Alert } from 'react-bootstrap';
 import { authAPI } from '../../services/api';
 import eyLogo from '../../assets/images/EY_logo_6.gif';
@@ -32,21 +32,24 @@ const LoginForm = ({ onLoginSuccess }) => {
     setLoading(true);
 
     try {
-      // Call login API
-      console.log('Attempting login...');
-      const response = await authAPI.login(formData.username, formData.password);
+      // Call SQL-based login API
+      console.log('Attempting SQL-based login...');
+      const response = await authAPI.loginSQL(formData.username, formData.password);
       console.log('Login response:', response.data);
       
-      // Store JWT token and user info in localStorage
-      const { access_token, role, user } = response.data;
-      console.log('Storing token and redirecting to:', `/dashboard/${role}`);
+      // Store JWT token, user info, and permissions in localStorage
+      const { access_token, role, user, permissions } = response.data;
+      console.log('Storing token and redirecting to: /home');
       localStorage.setItem('access_token', access_token);
+      localStorage.setItem('role', role);
       localStorage.setItem('user_role', role);
+      localStorage.setItem('user', JSON.stringify(user));
       localStorage.setItem('user_info', JSON.stringify(user));
+      localStorage.setItem('user_permissions', JSON.stringify(permissions || []));
 
-      // Update App state and redirect to role-specific dashboard
+      // Update App state and redirect to home page
       onLoginSuccess(role);
-      navigate(`/dashboard/${role}`);
+      navigate('/home');
     } catch (err) {
       console.error('Login error:', err);
       setError(
@@ -64,10 +67,10 @@ const LoginForm = ({ onLoginSuccess }) => {
           <Card className="shadow">
             <Card.Body className="p-5">
               <div className="text-center mb-4">
-                <img src={eyLogo} alt="EY Logo" style={{ height: '60px', marginBottom: '20px' }} />
+                <img src={eyLogo} alt="EY Logo" className="logo-height-60" />
                 <h2 className="fw-bold mb-3">AI-First-Insure</h2>
                 <h5 className="text-primary mb-3">Revolutionizing Insurance with Artificial Intelligence</h5>
-                <p className="text-muted mb-2" style={{ fontSize: '0.95rem', lineHeight: '1.6' }}>
+                <p className="text-muted mb-2 text-login-subtitle">
                   Experience the future of insurance powered by cutting-edge AI technology. Our intelligent platform streamlines policy management, 
                   accelerates claims processing, and provides real-time risk assessment to deliver faster, smarter, and more personalized insurance solutions.
                 </p>
@@ -114,21 +117,28 @@ const LoginForm = ({ onLoginSuccess }) => {
                 >
                   {loading ? 'Signing in...' : 'Sign In'}
                 </Button>
+
+                <div className="text-center mt-3">
+                  <small>
+                    Don't have an account?{' '}
+                    <Link to="/register" className="text-decoration-none">
+                      Register here
+                    </Link>
+                  </small>
+                </div>
               </Form>
 
               <div className="mt-4">
                 <Card className="bg-light">
                   <Card.Body className="p-3">
                     <small className="text-muted">
-                      <strong>Demo Credentials:</strong>
+                      <strong>Test Account:</strong>
                       <br />
-                      Customer: customer1 / password123
+                      Username: alice / SecurePass123!
                       <br />
-                      Underwriter: underwriter1 / password123
+                      Role: Underwriter
                       <br />
-                      Adjuster: adjuster1 / password123
-                      <br />
-                      SIU: siu1 / password123
+                      <em className="d-block mt-2">Or create a new account using the registration link above</em>
                     </small>
                   </Card.Body>
                 </Card>

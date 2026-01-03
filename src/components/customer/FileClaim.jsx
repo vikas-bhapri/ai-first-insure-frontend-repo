@@ -166,7 +166,7 @@ const FileClaim = () => {
     <Container fluid className="py-4">
       {/* Breadcrumb Navigation */}
       <Breadcrumb className="mb-3">
-        <Breadcrumb.Item onClick={() => navigate('/customer/dashboard')} style={{ cursor: 'pointer' }}>
+        <Breadcrumb.Item onClick={() => navigate('/customer/dashboard')} className="breadcrumb-clickable">
           🏠 Dashboard
         </Breadcrumb.Item>
         <Breadcrumb.Item active>File Claim</Breadcrumb.Item>
@@ -175,7 +175,7 @@ const FileClaim = () => {
       {/* Header */}
       <div className="mb-4">
         <div className="d-flex align-items-center mb-2">
-          <img src={sparkleIcon} alt="" style={{ width: '32px', height: '32px', marginRight: '12px' }} />
+          <img src={sparkleIcon} alt="" className="icon-md me-3" />
           <h2 className="mb-0 fw-bold">File a Claim (FNOL)</h2>
         </div>
         <p className="text-muted mb-0">
@@ -202,7 +202,7 @@ const FileClaim = () => {
           {/* Left Column - Claim Information */}
           <Col lg={8}>
             {/* Policy Information */}
-            <Card className="shadow-sm mb-4" style={{ borderLeft: '4px solid #F59E0B' }}>
+            <Card className="shadow-sm mb-4 border-left-warning">
               <Card.Header className="bg-light">
                 <h5 className="mb-0">📋 Policy Information</h5>
               </Card.Header>
@@ -271,7 +271,7 @@ const FileClaim = () => {
             </Card>
 
             {/* Loss Details */}
-            <Card className="shadow-sm mb-4" style={{ borderLeft: '4px solid #EF4444' }}>
+            <Card className="shadow-sm mb-4 border-left-danger">
               <Card.Header className="bg-light">
                 <h5 className="mb-0">📍 {isAutoClaimType() ? 'Accident' : isHealthClaimType() ? 'Incident' : 'Loss'} Details</h5>
               </Card.Header>
@@ -367,7 +367,7 @@ const FileClaim = () => {
 
             {/* Auto-Specific Fields */}
             {isAutoClaimType() && (
-              <Card className="shadow-sm mb-4" style={{ borderLeft: '4px solid #F59E0B' }}>
+              <Card className="shadow-sm mb-4 border-left-warning">
                 <Card.Header className="bg-light">
                   <h5 className="mb-0">🚗 Vehicle & Accident Information</h5>
                 </Card.Header>
@@ -473,7 +473,7 @@ const FileClaim = () => {
 
             {/* Health-Specific Fields */}
             {isHealthClaimType() && (
-              <Card className="shadow-sm mb-4" style={{ borderLeft: '4px solid #8B5CF6' }}>
+              <Card className="shadow-sm mb-4 border-left-purple">
                 <Card.Header className="bg-light">
                   <h5 className="mb-0">🏥 Medical Information</h5>
                 </Card.Header>
@@ -577,7 +577,7 @@ const FileClaim = () => {
 
             {/* Police Report - Only for Auto and Property claims */}
             {(isAutoClaimType() || formData.claim_type === 'Property Damage') && (
-              <Card className="shadow-sm mb-4" style={{ borderLeft: '4px solid #3B82F6' }}>
+              <Card className="shadow-sm mb-4 border-left-primary">
                 <Card.Header className="bg-light">
                   <h5 className="mb-0">👮 Police Report</h5>
                 </Card.Header>
@@ -621,7 +621,7 @@ const FileClaim = () => {
             )}
 
             {/* Contact Information */}
-            <Card className="shadow-sm mb-4" style={{ borderLeft: '4px solid #10B981' }}>
+            <Card className="shadow-sm mb-4 border-left-success">
               <Card.Header className="bg-light">
                 <h5 className="mb-0">📞 Contact Information</h5>
               </Card.Header>
@@ -658,12 +658,12 @@ const FileClaim = () => {
             </Card>
 
             {/* Supporting Documents */}
-            <Card className="shadow-sm mb-4" style={{ borderLeft: '4px solid #8B5CF6' }}>
+            <Card className="shadow-sm mb-4 border-left-purple">
               <Card.Header className="bg-light">
                 <h5 className="mb-0">📎 Supporting Documents</h5>
               </Card.Header>
               <Card.Body>
-                <p className="text-muted mb-3" style={{ fontSize: '0.9rem' }}>
+                <p className="text-muted mb-3 text-sm-custom">
                   Upload relevant documents to support your claim:
                 </p>
 
@@ -672,7 +672,7 @@ const FileClaim = () => {
                   <small className="text-muted d-block mb-2">
                     <strong>Recommended documents:</strong>
                   </small>
-                  <ul className="text-muted" style={{ fontSize: '0.85rem', paddingLeft: '20px' }}>
+                  <ul className="text-muted text-xs-custom ps-3">
                     {isAutoClaimType() && (
                       <>
                         <li>Photos of vehicle damage</li>
@@ -712,7 +712,7 @@ const FileClaim = () => {
                         multiple
                         accept="image/*,.pdf,.doc,.docx"
                         onChange={handleFileUpload}
-                        style={{ display: 'none' }}
+                        className="d-none"
                       />
                     </Button>
                   </Form.Label>
@@ -727,41 +727,26 @@ const FileClaim = () => {
                     <small className="text-muted d-block mb-2">
                       <strong>Uploaded Files ({uploadedFiles.length})</strong>
                     </small>
-                    <div style={{ maxHeight: '300px', overflowY: 'auto' }}>
+                    <div className="file-list-container">
                       {uploadedFiles.map((fileObj, index) => (
                         <div
                           key={index}
-                          className="d-flex align-items-center justify-content-between p-2 mb-2 border rounded"
-                          style={{ fontSize: '0.85rem' }}
+                          className="d-flex align-items-center justify-content-between p-2 mb-2 border rounded text-xs-custom"
                         >
                           <div className="d-flex align-items-center flex-grow-1">
                             {fileObj.preview ? (
                               <img
                                 src={fileObj.preview}
                                 alt={fileObj.name}
-                                style={{
-                                  width: '40px',
-                                  height: '40px',
-                                  objectFit: 'cover',
-                                  borderRadius: '4px',
-                                  marginRight: '10px'
-                                }}
+                                className="file-preview-img"
                               />
                             ) : (
-                              <div
-                                className="d-flex align-items-center justify-content-center me-2"
-                                style={{
-                                  width: '40px',
-                                  height: '40px',
-                                  backgroundColor: '#f0f0f0',
-                                  borderRadius: '4px'
-                                }}
-                              >
+                              <div className="d-flex align-items-center justify-content-center me-2 file-preview-placeholder">
                                 📄
                               </div>
                             )}
                             <div className="flex-grow-1">
-                              <div className="text-truncate" style={{ maxWidth: '200px' }}>
+                              <div className="text-truncate file-name-truncate">
                                 {fileObj.name}
                               </div>
                               <small className="text-muted">{formatFileSize(fileObj.size)}</small>
@@ -787,7 +772,7 @@ const FileClaim = () => {
           {/* Right Column - Summary & Actions */}
           <Col lg={4}>
             {/* Claim Submission Summary */}
-            <Card className="shadow-sm mb-4 sticky-top" style={{ top: '20px', borderLeft: '4px solid #6366F1' }}>
+            <Card className="shadow-sm mb-4 sticky-top sticky-card border-left-primary">
               <Card.Header className="bg-light">
                 <h5 className="mb-0">📝 Claim Summary</h5>
               </Card.Header>
@@ -819,7 +804,7 @@ const FileClaim = () => {
 
                 <hr />
 
-                <div className="alert alert-info mb-3" style={{ fontSize: '0.875rem' }}>
+                <div className="alert alert-info mb-3 text-sm">
                   <strong>ℹ️ What's Next?</strong>
                   <ul className="mb-0 mt-2 ps-3">
                     <li>Submit your claim details</li>

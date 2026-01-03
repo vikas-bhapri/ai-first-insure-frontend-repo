@@ -1,11 +1,14 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Container, Row, Col, Card, Form, Button, Alert, ProgressBar, Breadcrumb } from 'react-bootstrap';
 import { customerAPI } from '../../services/api';
 import sparkleIcon from '../../assets/images/sparkle.svg';
 
 const GetQuote = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const editQuote = location.state?.editQuote;
+  
   const [formData, setFormData] = useState({
     // Personal Information
     fullName: '',
@@ -64,6 +67,31 @@ const GetQuote = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isExtractingAadhar, setIsExtractingAadhar] = useState(false);
   const [extractionStatus, setExtractionStatus] = useState(null);
+
+  // Populate form when editing an existing quote
+  useEffect(() => {
+    if (editQuote) {
+      setFormData(prev => ({
+        ...prev,
+        fullName: editQuote.full_name || '',
+        email: editQuote.email || '',
+        phone: editQuote.phone || '',
+        dateOfBirth: editQuote.date_of_birth || '',
+        taxId: editQuote.tax_id || '',
+        addressLine1: editQuote.address_line_1 || '',
+        addressLine2: editQuote.address_line_2 || '',
+        city: editQuote.city || '',
+        state: editQuote.state || '',
+        zipCode: editQuote.zip_code || '',
+        lineOfBusiness: editQuote.line_of_business || 'Auto',
+        coverageType: editQuote.coverage_type || '',
+        effectiveFrom: editQuote.effective_from || '',
+        coverageLimitAmount: editQuote.coverage_limit_amount || '',
+        deductibleAmount: editQuote.deductible_amount || '',
+        additionalNotes: editQuote.additional_notes || ''
+      }));
+    }
+  }, [editQuote]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -368,7 +396,7 @@ const GetQuote = () => {
     <Container fluid className="py-4">
       {/* Breadcrumb Navigation */}
       <Breadcrumb className="mb-3">
-        <Breadcrumb.Item onClick={() => navigate('/customer/dashboard')} style={{ cursor: 'pointer' }}>
+        <Breadcrumb.Item onClick={() => navigate('/customer/dashboard')} className="breadcrumb-clickable">
           🏠 Dashboard
         </Breadcrumb.Item>
         <Breadcrumb.Item active>Get Quote</Breadcrumb.Item>
@@ -377,7 +405,7 @@ const GetQuote = () => {
       {/* Header */}
       <div className="mb-4">
         <div className="d-flex align-items-center mb-2">
-          <img src={sparkleIcon} alt="" style={{ width: '32px', height: '32px', marginRight: '12px' }} />
+          <img src={sparkleIcon} alt="" className="icon-md me-3" />
           <h2 className="mb-0 fw-bold">Get Insurance Quote</h2>
         </div>
         <p className="text-muted mb-0">
@@ -411,10 +439,10 @@ const GetQuote = () => {
           {/* Left Column - Personal & Policy Information */}
           <Col lg={8}>
             {/* Identity Document Upload - AI-Powered Quick Fill */}
-            <Card className="shadow-sm mb-4" style={{ borderLeft: '4px solid #2E7D32' }}>
+            <Card className="shadow-sm mb-4 border-left-success">
               <Card.Header className="bg-light">
                 <div className="d-flex align-items-center">
-                  <img src={sparkleIcon} alt="" style={{ width: '24px', height: '24px', marginRight: '8px' }} />
+                  <img src={sparkleIcon} alt="" className="icon-sm me-2" />
                   <h5 className="mb-0">🪪 AI Quick Fill with ID Document (Optional)</h5>
                 </div>
                 <small className="text-muted">Upload your ID (Passport, Driver's License, National ID, Aadhar, Voter ID, etc.) to auto-fill your details</small>
@@ -428,15 +456,14 @@ const GetQuote = () => {
 
                 {!aadharCard ? (
                   <div
-                    className={`border-2 border-dashed rounded p-4 text-center ${aadharDragActive ? 'border-primary bg-light' : 'border-secondary'}`}
+                    className={`border-2 border-dashed rounded p-4 text-center dropzone-container ${aadharDragActive ? 'border-primary bg-light' : 'border-secondary'}`}
                     onDragEnter={handleAadharDrag}
                     onDragLeave={handleAadharDrag}
                     onDragOver={handleAadharDrag}
                     onDrop={handleAadharDrop}
-                    style={{ cursor: 'pointer', minHeight: '120px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}
                   >
                     <div className="mb-2">
-                      <i className="bi bi-cloud-upload" style={{ fontSize: '2rem', color: '#6c757d' }}></i>
+                      <i className="bi bi-cloud-upload icon-2xl text-muted"></i>
                     </div>
                     <p className="mb-2">
                       <strong>Drag & Drop</strong> your ID document here or
@@ -449,7 +476,7 @@ const GetQuote = () => {
                       type="file"
                       accept="image/*"
                       onChange={handleAadharFileChange}
-                      style={{ display: 'none' }}
+                      className="d-none"
                       disabled={isExtractingAadhar}
                     />
                     <small className="text-muted mt-2">
@@ -459,7 +486,7 @@ const GetQuote = () => {
                 ) : (
                   <div className="d-flex align-items-center justify-content-between p-3 border rounded bg-light">
                     <div className="d-flex align-items-center">
-                      <i className="bi bi-file-earmark-image text-success me-2" style={{ fontSize: '1.5rem' }}></i>
+                      <i className="bi bi-file-earmark-image text-success me-2 icon-lg"></i>
                       <div>
                         <strong>{aadharCard.name}</strong>
                         <br />
@@ -1111,7 +1138,7 @@ const GetQuote = () => {
                   onDragLeave={handleDrag}
                   onDragOver={handleDrag}
                   onDrop={handleDrop}
-                  style={{ cursor: 'pointer', transition: 'all 0.3s' }}
+                  className="dropzone-container"
                   onClick={() => document.getElementById('fileInput').click()}
                 >
                   <i className="bi bi-cloud-upload fs-1 text-muted mb-2 d-block"></i>
@@ -1127,7 +1154,7 @@ const GetQuote = () => {
                     type="file"
                     multiple
                     onChange={handleFileChange}
-                    style={{ display: 'none' }}
+                    className="d-none"
                     accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
                   />
                   <p className="text-muted small mt-2 mb-0">
@@ -1143,9 +1170,9 @@ const GetQuote = () => {
                         key={index}
                         className="d-flex align-items-center justify-content-between p-2 mb-2 bg-light rounded"
                       >
-                        <div className="d-flex align-items-center flex-grow-1" style={{ minWidth: 0 }}>
+                        <div className="d-flex align-items-center flex-grow-1 file-name-container">
                           <i className="bi bi-file-earmark-text text-primary me-2"></i>
-                          <div style={{ minWidth: 0, flex: 1 }}>
+                          <div className="file-name-wrapper">
                             <div className="text-truncate small" title={doc.name}>
                               {doc.name}
                             </div>
@@ -1171,13 +1198,10 @@ const GetQuote = () => {
             </Card>
 
             {/* AI Features Info */}
-            <Card className="shadow-sm mb-4" style={{ 
-              background: 'linear-gradient(135deg, rgba(255,230,0,0.1) 0%, rgba(99,102,241,0.1) 100%)',
-              border: '1px solid rgba(99,102,241,0.2)'
-            }}>
+            <Card className="shadow-sm mb-4 bg-gradient-purple-yellow">
               <Card.Body>
                 <div className="d-flex align-items-center mb-3">
-                  <img src={sparkleIcon} alt="" style={{ width: '24px', height: '24px', marginRight: '10px' }} />
+                  <img src={sparkleIcon} alt="" className="icon-sm me-2" />
                   <h6 className="fw-bold mb-0">AI-Powered Quote Processing</h6>
                 </div>
                 <ul className="small mb-0 ps-3">
