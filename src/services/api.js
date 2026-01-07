@@ -46,11 +46,11 @@ api.interceptors.response.use(
 
 // Auth API calls
 export const authAPI = {
-  // SQL-based authentication (primary)
-  registerSQL: (userData) =>
+  // SQL Server authentication (Production)
+  register: (userData) =>
     api.post('/auth-sql/register', userData),
   
-  loginSQL: (username, password) =>
+  login: (username, password) =>
     api.post('/auth-sql/login', { username, password }),
   
   changePassword: (currentPassword, newPassword) =>
@@ -61,7 +61,7 @@ export const authAPI = {
 };
 
 // Helper functions
-export const registerUser = (userData) => authAPI.registerSQL(userData);
+export const registerUser = (userData) => authAPI.register(userData);
 
 // Customer API calls
 export const customerAPI = {

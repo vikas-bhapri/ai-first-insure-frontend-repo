@@ -369,6 +369,37 @@ const CustomerDashboard = () => {
         </Col>
       </Row>
 
+      {/* AI Chat Agent Section - New Feature */}
+      <Row className="mb-3">
+        <Col>
+          <Card className="shadow-sm border-0 h-100-percent" style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', color: 'white' }}>
+            <Card.Body className="p-4">
+              <Row className="align-items-center">
+                <Col md={9}>
+                  <h4 className="mb-2" style={{ color: 'white', fontWeight: '600' }}>
+                    🤖 AI Quote Assistant - Get Quotes Through Chat!
+                  </h4>
+                  <p className="mb-0" style={{ color: 'rgba(255,255,255,0.9)' }}>
+                    Try our new AI-powered chat assistant! Get personalized insurance quotes for Auto or Health insurance through a natural conversation. Our AI agent will guide you step-by-step and submit your quote - all in one chat session.
+                  </p>
+                </Col>
+                <Col md={3} className="text-end">
+                  <Button 
+                    size="lg" 
+                    className="px-4 shadow"
+                    variant="light"
+                    onClick={() => navigate('/customer/chat-agent')}
+                    style={{ fontWeight: '600' }}
+                  >
+                    💬 Chat with Agent
+                  </Button>
+                </Col>
+              </Row>
+            </Card.Body>
+          </Card>
+        </Col>
+      </Row>
+
       {/* Policy Documents Section */}
       <Row className="mb-3">
         <Col>

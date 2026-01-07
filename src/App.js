@@ -21,7 +21,7 @@ import ClaimDetails from './components/customer/ClaimDetails';
 import ViewPolicies from './components/customer/ViewPolicies';
 import ReviewClaims from './components/adjuster/ReviewClaims';
 import ReviewQuotes from './components/underwriter/ReviewQuotes';
-import { authAPI } from './services/api';
+import ChatAgent from './components/ChatAgent';
 import eyLogo from './assets/images/EY_logo_6.gif';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './assets/styles/fonts.css';
@@ -44,15 +44,10 @@ function App() {
     const role = localStorage.getItem('user_role');
 
     if (token && role) {
-      try {
-        // Verify token is still valid
-        await authAPI.verifyToken();
-        setIsAuthenticated(true);
-        setUserRole(role);
-      } catch (error) {
-        // Token invalid, clear storage
-        handleLogout();
-      }
+      // Set authenticated state from localStorage
+      // Token verification happens on protected API calls
+      setIsAuthenticated(true);
+      setUserRole(role);
     }
     setLoading(false);
   };
@@ -72,19 +67,24 @@ function App() {
 
   // Protected Route Component
   const ProtectedRoute = ({ children, requiredRole }) => {
+    console.log('[ProtectedRoute] Loading:', loading, 'Auth:', isAuthenticated, 'UserRole:', userRole, 'RequiredRole:', requiredRole);
+    
     if (loading) {
       return <Container className="mt-5"><h3>Loading...</h3></Container>;
     }
 
     if (!isAuthenticated) {
+      console.log('[ProtectedRoute] Not authenticated, redirecting to login');
       return <Navigate to="/login" />;
     }
 
     // Allow admin to access all routes, or check if user has required role
     if (requiredRole && userRole !== requiredRole && userRole !== 'admin') {
+      console.log('[ProtectedRoute] Role mismatch, redirecting to dashboard');
       return <Navigate to={`/dashboard/${userRole}`} />;
     }
 
+    console.log('[ProtectedRoute] Access granted');
     return children;
   };
 
@@ -219,6 +219,15 @@ function App() {
           element={
             <ProtectedRoute requiredRole="customer">
               <ViewQuotes />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/customer/chat-agent"
+          element={
+            <ProtectedRoute requiredRole="customer">
+              <ChatAgent />
             </ProtectedRoute>
           }
         />

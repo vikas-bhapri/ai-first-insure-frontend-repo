@@ -32,9 +32,9 @@ const LoginForm = ({ onLoginSuccess }) => {
     setLoading(true);
 
     try {
-      // Call SQL-based login API
-      console.log('Attempting SQL-based login...');
-      const response = await authAPI.loginSQL(formData.username, formData.password);
+      // Call SQL Server authentication API
+      console.log('Attempting SQL Server login...');
+      const response = await authAPI.login(formData.username, formData.password);
       console.log('Login response:', response.data);
       
       // Store JWT token, user info, and permissions in localStorage
