@@ -75,10 +75,39 @@ const ViewQuotes = () => {
     setSelectedRow(selectedRow?.quote_id === quote.quote_id ? null : quote);
   };
 
-  const handleViewDetails = () => {
+  const handleViewDetails = async () => {
     if (!selectedRow) return;
-    setSelectedQuote(selectedRow);
-    setShowDetailsModal(true);
+    
+    try {
+      setLoading(true);
+      // Fetch complete quote details from backend
+      const response = await customerAPI.getQuoteById(selectedRow.quote_id);
+      setSelectedQuote(response.data.quote);
+      setShowDetailsModal(true);
+    } catch (err) {
+      console.error('Error fetching quote details:', err);
+      setError('Failed to load quote details. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleEditQuote = async () => {
+    if (!selectedRow) return;
+    
+    try {
+      setLoading(true);
+      // Fetch complete quote details before navigating to edit form
+      const response = await customerAPI.getQuoteById(selectedRow.quote_id);
+      const fullQuoteData = response.data.quote;
+      
+      // Navigate to edit form with complete quote data
+      navigate('/customer/get-quote', { state: { editQuote: fullQuoteData } });
+    } catch (err) {
+      console.error('Error fetching quote for editing:', err);
+      setError('Failed to load quote data for editing. Please try again.');
+      setLoading(false);
+    }
   };
 
   const handleDeleteClick = () => {
@@ -314,7 +343,7 @@ const ViewQuotes = () => {
                     <Button
                       variant="outline-warning"
                       size="sm"
-                      onClick={() => navigate('/customer/get-quote', { state: { editQuote: selectedRow } })}
+                      onClick={handleEditQuote}
                       className="me-2"
                     >
                       <i className="bi bi-pencil me-1"></i>

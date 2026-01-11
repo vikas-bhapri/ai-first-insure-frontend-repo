@@ -3,7 +3,7 @@
  * Handles communication with the insurance quote agent backend
  */
 
-// Use relative path to go through React proxy (localhost:5001) instead of direct localhost:5002
+// Use relative path to go through React proxy (localhost:5001) which forwards to Quote Agent (localhost:5003)
 const AGENT_API_BASE_URL = process.env.REACT_APP_AGENT_API_URL || '/api/agent-proxy';
 
 /**

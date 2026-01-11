@@ -2,11 +2,13 @@
  * SIU Dashboard - EY Themed
  */
 import React, { useState } from 'react';
-import { Container, Row, Col, Card } from 'react-bootstrap';
+import { Container, Row, Col, Card, Button } from 'react-bootstrap';
 import sparkleIcon from '../../assets/images/sparkle.svg';
+import FraudAgentChat from '../siu/FraudAgentChat';
 
 const SIUDashboard = () => {
   const [userInfo] = useState(() => JSON.parse(localStorage.getItem('user_info') || '{}'));
+  const [showChat, setShowChat] = useState(false);
 
   return (
     <Container fluid className="mt-4 mb-5">
@@ -91,16 +93,30 @@ const SIUDashboard = () => {
                 AI Detection Systems
               </h4>
               <Row className="g-3">
-                <Col md={6}>
+                <Col md={4}>
                   <div className="p-3 rounded bg-light-danger-bordered">
                     <h6 className="fw-bold mb-2">🎯 Pattern Analysis</h6>
                     <p className="text-muted small mb-0">AI-powered detection of fraudulent patterns</p>
                   </div>
                 </Col>
-                <Col md={6}>
+                <Col md={4}>
                   <div className="p-3 rounded bg-light-warning-bordered">
                     <h6 className="fw-bold mb-2">📊 Risk Scoring</h6>
                     <p className="text-muted small mb-0">Automated fraud risk assessment and scoring</p>
+                  </div>
+                </Col>
+                <Col md={4}>
+                  <div className="p-3 rounded bg-light-success-bordered">
+                    <h6 className="fw-bold mb-2">🤖 AI Fraud Agent</h6>
+                    <p className="text-muted small mb-2">Chat with AI to analyze fraud patterns</p>
+                    <Button 
+                      variant="success" 
+                      size="sm" 
+                      className="w-100"
+                      onClick={() => setShowChat(true)}
+                    >
+                      💬 Chat with Agent
+                    </Button>
                   </div>
                 </Col>
               </Row>
@@ -108,6 +124,12 @@ const SIUDashboard = () => {
           </Card>
         </Col>
       </Row>
+
+      {/* Fraud Agent Chat */}
+      <FraudAgentChat 
+        isOpen={showChat}
+        onClose={() => setShowChat(false)}
+      />
     </Container>
   );
 };

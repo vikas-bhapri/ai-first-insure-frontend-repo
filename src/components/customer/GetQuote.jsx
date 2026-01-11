@@ -15,12 +15,14 @@ const GetQuote = () => {
     email: '',
     phone: '',
     dateOfBirth: '',
+    gender: '',
     taxId: '',
     
     // Address
     addressLine1: '',
     addressLine2: '',
     city: '',
+    country: 'USA',
     state: '',
     zipCode: '',
     
@@ -68,26 +70,152 @@ const GetQuote = () => {
   const [isExtractingAadhar, setIsExtractingAadhar] = useState(false);
   const [extractionStatus, setExtractionStatus] = useState(null);
 
+  // State lists for different countries
+  const usStates = [
+    { code: 'AL', name: 'Alabama' },
+    { code: 'AK', name: 'Alaska' },
+    { code: 'AZ', name: 'Arizona' },
+    { code: 'AR', name: 'Arkansas' },
+    { code: 'CA', name: 'California' },
+    { code: 'CO', name: 'Colorado' },
+    { code: 'CT', name: 'Connecticut' },
+    { code: 'DE', name: 'Delaware' },
+    { code: 'FL', name: 'Florida' },
+    { code: 'GA', name: 'Georgia' },
+    { code: 'HI', name: 'Hawaii' },
+    { code: 'ID', name: 'Idaho' },
+    { code: 'IL', name: 'Illinois' },
+    { code: 'IN', name: 'Indiana' },
+    { code: 'IA', name: 'Iowa' },
+    { code: 'KS', name: 'Kansas' },
+    { code: 'KY', name: 'Kentucky' },
+    { code: 'LA', name: 'Louisiana' },
+    { code: 'ME', name: 'Maine' },
+    { code: 'MD', name: 'Maryland' },
+    { code: 'MA', name: 'Massachusetts' },
+    { code: 'MI', name: 'Michigan' },
+    { code: 'MN', name: 'Minnesota' },
+    { code: 'MS', name: 'Mississippi' },
+    { code: 'MO', name: 'Missouri' },
+    { code: 'MT', name: 'Montana' },
+    { code: 'NE', name: 'Nebraska' },
+    { code: 'NV', name: 'Nevada' },
+    { code: 'NH', name: 'New Hampshire' },
+    { code: 'NJ', name: 'New Jersey' },
+    { code: 'NM', name: 'New Mexico' },
+    { code: 'NY', name: 'New York' },
+    { code: 'NC', name: 'North Carolina' },
+    { code: 'ND', name: 'North Dakota' },
+    { code: 'OH', name: 'Ohio' },
+    { code: 'OK', name: 'Oklahoma' },
+    { code: 'OR', name: 'Oregon' },
+    { code: 'PA', name: 'Pennsylvania' },
+    { code: 'RI', name: 'Rhode Island' },
+    { code: 'SC', name: 'South Carolina' },
+    { code: 'SD', name: 'South Dakota' },
+    { code: 'TN', name: 'Tennessee' },
+    { code: 'TX', name: 'Texas' },
+    { code: 'UT', name: 'Utah' },
+    { code: 'VT', name: 'Vermont' },
+    { code: 'VA', name: 'Virginia' },
+    { code: 'WA', name: 'Washington' },
+    { code: 'WV', name: 'West Virginia' },
+    { code: 'WI', name: 'Wisconsin' },
+    { code: 'WY', name: 'Wyoming' }
+  ];
+
+  const indiaStates = [
+    { code: 'AP', name: 'Andhra Pradesh' },
+    { code: 'AR', name: 'Arunachal Pradesh' },
+    { code: 'AS', name: 'Assam' },
+    { code: 'BR', name: 'Bihar' },
+    { code: 'CT', name: 'Chhattisgarh' },
+    { code: 'GA', name: 'Goa' },
+    { code: 'GJ', name: 'Gujarat' },
+    { code: 'HR', name: 'Haryana' },
+    { code: 'HP', name: 'Himachal Pradesh' },
+    { code: 'JH', name: 'Jharkhand' },
+    { code: 'KA', name: 'Karnataka' },
+    { code: 'KL', name: 'Kerala' },
+    { code: 'MP', name: 'Madhya Pradesh' },
+    { code: 'MH', name: 'Maharashtra' },
+    { code: 'MN', name: 'Manipur' },
+    { code: 'ML', name: 'Meghalaya' },
+    { code: 'MZ', name: 'Mizoram' },
+    { code: 'NL', name: 'Nagaland' },
+    { code: 'OR', name: 'Odisha' },
+    { code: 'PB', name: 'Punjab' },
+    { code: 'RJ', name: 'Rajasthan' },
+    { code: 'SK', name: 'Sikkim' },
+    { code: 'TN', name: 'Tamil Nadu' },
+    { code: 'TG', name: 'Telangana' },
+    { code: 'TR', name: 'Tripura' },
+    { code: 'UP', name: 'Uttar Pradesh' },
+    { code: 'UT', name: 'Uttarakhand' },
+    { code: 'WB', name: 'West Bengal' },
+    { code: 'AN', name: 'Andaman and Nicobar Islands' },
+    { code: 'CH', name: 'Chandigarh' },
+    { code: 'DN', name: 'Dadra and Nagar Haveli' },
+    { code: 'DD', name: 'Daman and Diu' },
+    { code: 'DL', name: 'Delhi' },
+    { code: 'JK', name: 'Jammu and Kashmir' },
+    { code: 'LA', name: 'Ladakh' },
+    { code: 'LD', name: 'Lakshadweep' },
+    { code: 'PY', name: 'Puducherry' }
+  ];
+
+  // Get state options based on selected country
+  const getStateOptions = () => {
+    return formData.country === 'India' ? indiaStates : usStates;
+  };
+
   // Populate form when editing an existing quote
   useEffect(() => {
     if (editQuote) {
       setFormData(prev => ({
         ...prev,
-        fullName: editQuote.full_name || '',
+        // Personal Information - map from backend field names
+        fullName: editQuote.customer_name || '',
         email: editQuote.email || '',
         phone: editQuote.phone || '',
         dateOfBirth: editQuote.date_of_birth || '',
+        gender: editQuote.gender || '',
         taxId: editQuote.tax_id || '',
-        addressLine1: editQuote.address_line_1 || '',
-        addressLine2: editQuote.address_line_2 || '',
+        // Address
+        addressLine1: editQuote.address_line1 || '',
+        addressLine2: editQuote.address_line2 || '',
         city: editQuote.city || '',
+        country: editQuote.country || 'USA',
         state: editQuote.state || '',
         zipCode: editQuote.zip_code || '',
+        // Policy Information
         lineOfBusiness: editQuote.line_of_business || 'Auto',
         coverageType: editQuote.coverage_type || '',
         effectiveFrom: editQuote.effective_from || '',
-        coverageLimitAmount: editQuote.coverage_limit_amount || '',
-        deductibleAmount: editQuote.deductible_amount || '',
+        coverageLimitAmount: editQuote.requested_limit || '',
+        deductibleAmount: editQuote.requested_deductible || '',
+        // Auto Insurance Fields
+        autoVehicleMake: editQuote.auto_vehicle_make || '',
+        autoVehicleModel: editQuote.auto_vehicle_model || '',
+        autoVehicleYear: editQuote.auto_vehicle_year || '',
+        autoVIN: editQuote.auto_vehicle_vin || '',
+        autoAnnualMileage: editQuote.auto_annual_mileage || '',
+        autoPrimaryUse: editQuote.auto_vehicle_usage || 'Personal',
+        autoNumDrivers: editQuote.auto_num_drivers || '1',
+        autoDriversLicenseNumber: editQuote.auto_driver_license || '',
+        autoAccidentsLast5Years: editQuote.auto_accidents || 'No',
+        autoAccidentsDetails: editQuote.auto_accidents_details || '',
+        // Health Insurance Fields
+        healthNumPeopleCovered: editQuote.health_num_people || '1',
+        healthDependents: editQuote.health_dependents || '',
+        healthPreExistingConditions: editQuote.health_pre_existing || 'No',
+        healthPreExistingDetails: editQuote.health_pre_existing_details || '',
+        healthSmokerStatus: editQuote.health_smoker_status || 'No',
+        healthAnnualIncome: editQuote.health_annual_income || '',
+        healthPreviousInsurance: editQuote.health_previous_insurance || 'No',
+        healthPreviousInsuranceDetails: editQuote.health_previous_insurance_details || '',
+        healthPreferredNetwork: editQuote.health_preferred_network || 'PPO',
+        // Additional Notes
         additionalNotes: editQuote.additional_notes || ''
       }));
     }
@@ -541,6 +669,22 @@ const GetQuote = () => {
                   </Col>
                   <Col md={6} className="mb-3">
                     <Form.Group>
+                      <Form.Label>Gender</Form.Label>
+                      <Form.Control
+                        as="select"
+                        name="gender"
+                        value={formData.gender}
+                        onChange={handleInputChange}
+                      >
+                        <option value="">Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                      </Form.Control>
+                    </Form.Group>
+                  </Col>
+                  <Col md={6} className="mb-3">
+                    <Form.Group>
                       <Form.Label>Email Address <span className="text-danger">*</span></Form.Label>
                       <Form.Control
                         type="email"
@@ -616,7 +760,40 @@ const GetQuote = () => {
                       />
                     </Form.Group>
                   </Col>
-                  <Col md={4} className="mb-3">
+                  <Col md={3} className="mb-3">
+                    <Form.Group>
+                      <Form.Label>Country <span className="text-danger">*</span></Form.Label>
+                      <Form.Control
+                        as="select"
+                        name="country"
+                        value={formData.country}
+                        onChange={handleInputChange}
+                        required
+                      >
+                        <option value="USA">United States</option>
+                        <option value="India">India</option>
+                      </Form.Control>
+                    </Form.Group>
+                  </Col>
+                  <Col md={3} className="mb-3">
+                    <Form.Group>
+                      <Form.Label>State</Form.Label>
+                      <Form.Control
+                        as="select"
+                        name="state"
+                        value={formData.state}
+                        onChange={handleInputChange}
+                      >
+                        <option value="">Select State</option>
+                        {getStateOptions().map(state => (
+                          <option key={state.code} value={state.code}>
+                            {state.name}
+                          </option>
+                        ))}
+                      </Form.Control>
+                    </Form.Group>
+                  </Col>
+                  <Col md={6} className="mb-3">
                     <Form.Group>
                       <Form.Label>City <span className="text-danger">*</span></Form.Label>
                       <Form.Control
@@ -628,28 +805,9 @@ const GetQuote = () => {
                       />
                     </Form.Group>
                   </Col>
-                  <Col md={4} className="mb-3">
+                  <Col md={3} className="mb-3">
                     <Form.Group>
-                      <Form.Label>State <span className="text-danger">*</span></Form.Label>
-                      <Form.Control
-                        as="select"
-                        name="state"
-                        value={formData.state}
-                        onChange={handleInputChange}
-                        required
-                      >
-                        <option value="">Select State</option>
-                        <option value="CA">California</option>
-                        <option value="NY">New York</option>
-                        <option value="TX">Texas</option>
-                        <option value="FL">Florida</option>
-                        {/* Add more states as needed */}
-                      </Form.Control>
-                    </Form.Group>
-                  </Col>
-                  <Col md={4} className="mb-3">
-                    <Form.Group>
-                      <Form.Label>ZIP Code <span className="text-danger">*</span></Form.Label>
+                      <Form.Label>ZIP/Postal Code <span className="text-danger">*</span></Form.Label>
                       <Form.Control
                         type="text"
                         name="zipCode"

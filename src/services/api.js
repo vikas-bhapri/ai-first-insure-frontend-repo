@@ -83,8 +83,11 @@ export const customerAPI = {
   getQuotes: () =>
     api.get('/customer/quotes'),
   
+  getQuoteById: (quoteId) =>
+    api.get(`/customer/quotes/${quoteId}`),
+  
   deleteQuote: (quoteId) =>
-    api.delete(`/customer/quotes/${quoteId}`),
+    api.delete(`/customer/quotes/${quoteId}/delete`),
   
   processPayment: (data) =>
     api.post('/customer/process-payment', data),
