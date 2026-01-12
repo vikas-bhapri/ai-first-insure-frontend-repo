@@ -118,6 +118,25 @@ const LoginForm = ({ onLoginSuccess }) => {
                   {loading ? 'Signing in...' : 'Sign In'}
                 </Button>
 
+                {/* OR Divider */}
+                <div className="d-flex align-items-center my-3">
+                  <hr className="flex-grow-1" />
+                  <span className="px-3 text-muted small">OR</span>
+                  <hr className="flex-grow-1" />
+                </div>
+
+                {/* SSO Login - Coming Soon */}
+                <Button
+                  variant="outline-secondary"
+                  className="w-100"
+                  disabled
+                  style={{ cursor: 'not-allowed', opacity: 0.6 }}
+                >
+                  <i className="bi bi-building me-2"></i>
+                  SSO Login
+                  <span className="badge bg-secondary ms-2 small">Coming Soon</span>
+                </Button>
+
                 <div className="text-center mt-3">
                   <small>
                     Don't have an account?{' '}

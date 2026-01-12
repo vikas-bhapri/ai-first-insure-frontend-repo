@@ -95,9 +95,7 @@ const RolePermissionManagement = () => {
   }
 
   return (
-    <div className="role-permission-management">
-      <h3 className="mb-4">Role & Permission Management</h3>
-
+    <div>
       {successMessage && (
         <Alert variant="success" dismissible onClose={() => setSuccessMessage('')}>
           {successMessage}
@@ -110,11 +108,9 @@ const RolePermissionManagement = () => {
         </Alert>
       )}
 
+      <h4 className="mb-3 fw-bold">👥 Roles Overview</h4>
       <div className="mb-4">
-        <Card>
-          <Card.Header className="bg-primary text-white">
-            <h5 className="mb-0">Roles Overview</h5>
-          </Card.Header>
+        <Card className="shadow-sm border-0">
           <Card.Body>
             <div className="d-flex flex-wrap gap-3">
               {roles.map(role => (
@@ -141,11 +137,9 @@ const RolePermissionManagement = () => {
         </Card>
       </div>
 
-      <Card>
-        <Card.Header className="bg-secondary text-white">
-          <h5 className="mb-0">Permission Matrix</h5>
-          <small>Click checkboxes to grant or revoke permissions for each role</small>
-        </Card.Header>
+      <h4 className="mb-3 fw-bold">🔐 Permission Matrix</h4>
+      <p className="text-muted mb-3">Click checkboxes to grant or revoke permissions for each role</p>
+      <Card className="shadow-sm border-0">
         <Card.Body className="p-0">
           <div className="overflow-x-auto">
             {Object.entries(categorizedPermissions).map(([category, perms]) => (

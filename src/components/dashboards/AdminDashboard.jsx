@@ -9,6 +9,7 @@ import sparkleIcon from '../../assets/images/sparkle.svg';
 import UserManagement from '../admin/UserManagement';
 import RolePermissionManagement from '../admin/RolePermissionManagement';
 import AuditLogViewer from '../admin/AuditLogViewer';
+import PowerBIReporting from '../admin/PowerBIReporting';
 
 const AdminDashboard = () => {
   const [userInfo] = useState(() => JSON.parse(localStorage.getItem('user_info') || '{}'));
@@ -141,7 +142,7 @@ const AdminDashboard = () => {
   }
 
   return (
-    <Container fluid className="px-1 py-4">
+    <Container fluid className="px-1 py-4" style={{background: 'transparent'}}>
       {/* Welcome Header */}
       <div className="mb-4 p-3 rounded shadow-sm page-header-danger">
         <Row className="align-items-center">
@@ -187,6 +188,11 @@ const AdminDashboard = () => {
         <Nav.Item>
           <Nav.Link eventKey="coverage-rules" className="fw-semibold">
             📜 Coverage Rules
+          </Nav.Link>
+        </Nav.Item>
+        <Nav.Item>
+          <Nav.Link eventKey="powerbi" className="fw-semibold">
+            📊 Power BI Reporting
           </Nav.Link>
         </Nav.Item>
       </Nav>
@@ -580,6 +586,9 @@ const AdminDashboard = () => {
 
       {/* Audit Logs Tab */}
       {activeTab === 'audit' && <AuditLogViewer />}
+
+      {/* Power BI Reporting Tab */}
+      {activeTab === 'powerbi' && <PowerBIReporting />}
     </Container>
   );
 };

@@ -1,41 +1,52 @@
 # AI-First Insurance - Frontend
 
-Modern, AI-powered insurance platform frontend built with React and EY branding.
+Modern React-based frontend with AI agent integration for intelligent insurance workflows.
 
-## 🚀 Features
+> 📚 **[Complete Documentation](../documentation/README.md)** - See full technical documentation
 
-- **Customer Dashboard** - Enhanced interactive grid with action controls
-  - **Top Action Buttons** - View Details, Pay Now, Delete positioned above grid
-  - **In-Row Selection** - Visual indicators (radio button, checkmark, highlighted border)
-  - **Quote Management** - View, pay, and delete quotes with smart button enablement
-  - **Real-time Statistics** - Quote count, claims, coverage widgets
-- **Quote Submission** - Comprehensive multi-field form
-  - **Dynamic Fields** - Auto/Health insurance-specific fields based on Line of Business
-  - **Coverage Type Dropdown** - Dynamic options based on selected LOB
-  - **Auto Insurance Fields**: VIN, Make, Model, Year, License Plate, Driver's License, Mileage
-  - **Health Insurance Fields**: Height, Weight, Tobacco Use, Conditions, Medical History
-  - **Out-of-Scope Warnings** - Property/Life/Business insurance alerts
-- **Payment Processing** - Secure payment workflow
-  - **Payment Modal** - Quote summary with amount confirmation
-  - **Automatic Policy Generation** - Unique policy number creation
-  - **Status Updates** - Quote transitions from "Quoted" to "Bound"
-- **AI-Powered Document Extraction** - Global identity document support
-  - Upload Passport, Driver's License, Aadhar, National ID
-  - Auto-fill personal details using GPT-4 Vision
-  - Base64 image encoding and processing
-- **Document Upload** - Azure Blob Storage integration for supporting documents
-- **Real-time Updates** - Automatic navigation and data refresh after actions
-- **Role-Based Access** - Customer, Underwriter, Adjuster, and SIU roles
-- **EY-Themed UI** - Professional branding with custom fonts and purple/yellow colors
-- **Full-Width Layout** - Optimized 5px padding for modern web design
+## 🚀 Key Features
 
-## 🛠️ Technologies
+### AI-Powered Experiences
+- **Quote Agent Chat** - Conversational AI for quote generation
+  - Natural language interaction
+  - Automated data collection
+  - Real-time premium calculation
+  - Context-aware conversation flow
+- **Fraud Detection** - AI-powered claim analysis
+  - Automatic fraud score calculation
+  - Risk indicator visualization
+  - SIU workflow integration
 
-- **React 18.2** - Modern UI framework
-- **React Router 6** - Client-side routing
-- **React Bootstrap** - UI components
-- **Axios** - HTTP client
-- **JWT Authentication** - Secure token-based auth
+### Customer Portal
+- **Get Quote** - AI-assisted quote submission
+- **View Quotes** - Interactive dashboard with quote management
+- **Buy Policy** - Seamless policy purchase workflow
+- **File Claim** - FNOL with document upload
+- **Track Claims** - Real-time claim status tracking
+
+### Role-Based Dashboards
+- **Customer Dashboard** - Quote and claim management
+- **Underwriter Dashboard** - Quote approval, policy creation
+- **Adjuster Dashboard** - Claims processing and settlement
+- **SIU Dashboard** - Fraud investigation workflow
+- **Admin Dashboard** - User management, audit logs
+
+### Technical Features
+- **JWT Authentication** - Secure token-based auth with refresh
+- **RBAC** - 40 granular permissions across 5 roles
+- **Real-time Updates** - Automatic data refresh
+- **Document Upload** - Azure Blob Storage integration
+- **Responsive Design** - Bootstrap 5 with custom EY theme
+- **Error Handling** - Comprehensive error boundaries
+
+## 🛠️ Technology Stack
+
+- **React 18.2.0** - Modern UI framework with hooks
+- **React Router 6.20.0** - Client-side routing
+- **React Bootstrap 2.9.1** - UI component library
+- **Bootstrap 5.3.2** - CSS framework
+- **Axios 1.6.2** - HTTP client with interceptors
+- **Bootstrap Icons 1.11.1** - Icon library
 
 ## 📋 Prerequisites
 
@@ -70,25 +81,51 @@ The application will run on `http://localhost:3000`
 ## 📁 Project Structure
 
 ```
-src/
-├── components/
-│   ├── auth/
-│   │   └── LoginForm.jsx
-│   ├── customer/
-│   │   └── GetQuote.jsx
-│   └── dashboards/
-│       ├── CustomerDashboard.jsx
-│       ├── UnderwriterDashboard.jsx
-│       ├── AdjusterDashboard.jsx
-│       └── SIUDashboard.jsx
-├── services/
-│   └── api.js                    # API client
-├── assets/
-│   ├── fonts/                    # EY Interstate fonts
-│   ├── images/
-│   └── styles/                   # EY theme CSS
-├── App.js
-└── index.js
+frontend/
+├── src/
+│   ├── components/
+│   │   ├── auth/
+│   │   │   └── LoginForm.jsx
+│   │   ├── customer/
+│   │   │   ├── GetQuote.jsx
+│   │   │   ├── FileClaimForm.jsx
+│   │   │   └── ViewClaims.jsx
+│   │   ├── underwriter/
+│   │   │   ├── ReviewQuotes.jsx
+│   │   │   └── CreatePolicy.jsx
+│   │   ├── adjuster/
+│   │   │   └── ReviewClaims.jsx
+│   │   ├── siu/
+│   │   │   └── FraudInvestigation.jsx
+│   │   ├── admin/
+│   │   │   ├── UserManagement.jsx
+│   │   │   ├── AuditLogViewer.jsx
+│   │   │   └── PowerBIReporting.jsx
+│   │   ├── dashboards/
+│   │   │   ├── CustomerDashboard.jsx
+│   │   │   ├── UnderwriterDashboard.jsx
+│   │   │   ├── AdjusterDashboard.jsx
+│   │   │   ├── SIUDashboard.jsx
+│   │   │   └── AdminDashboard.jsx
+│   │   ├── common/
+│   │   │   └── PrivateRoute.jsx
+│   │   └── ChatAgent.jsx          # AI Agent chat interface
+│   ├── services/
+│   │   ├── api.js                 # Main API client
+│   │   └── agentService.js        # Agent-specific API calls
+│   ├── assets/
+│   │   ├── fonts/                 # EY Interstate fonts
+│   │   ├── images/
+│   │   └── styles/
+│   │       ├── ey-theme.css       # EY branding
+│   │       ├── custom-theme.css   # Custom styles
+│   │       └── app-components.css # Component styles
+│   ├── App.js
+│   └── index.js
+├── public/
+│   └── index.html
+├── package.json
+└── README.md
 ```
 
 ## 🔐 Authentication
